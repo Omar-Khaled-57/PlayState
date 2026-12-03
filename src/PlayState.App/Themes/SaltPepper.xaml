@@ -1,0 +1,41 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Salt & Pepper: the neutral charcoal studio surface from the dev
+         prototype. It keeps the teal accent as the single product voice while
+         every neutral is desaturated, so state colors read as the subject. -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#171717" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#222222" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#292929" />
+    <SolidColorBrush x:Key="TextBrush" Color="#F3F3F1" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#D0D0CC" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#2DD4BF" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#14B8A6" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#0F766E" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#042F2E" />
+    <SolidColorBrush x:Key="AccentPressedTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ButtonAccentBrush" Color="#0A625B" />
+    <SolidColorBrush x:Key="ButtonAccentHoverBrush" Color="#084D47" />
+    <SolidColorBrush x:Key="ButtonAccentPressedBrush" Color="#063B36" />
+    <SolidColorBrush x:Key="ButtonAccentTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DisabledButtonBrush" Color="#36534F" />
+    <SolidColorBrush x:Key="DisabledButtonTextBrush" Color="#F3F3F1" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#4A4A4A" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#F87171" />
+    <SolidColorBrush x:Key="CloseHoverBrush" Color="#B91C1C" />
+    <SolidColorBrush x:Key="ClosePressedBrush" Color="#7F1D1D" />
+    <SolidColorBrush x:Key="CloseTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="NodeBrush" Color="#2B2B2B" />
+    <SolidColorBrush x:Key="EdgeBrush" Color="#8A8A85" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#353535" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#123836" />
+    <SolidColorBrush x:Key="SelectionTextBrush" Color="#F3F3F1" />
+    <SolidColorBrush x:Key="FocusBrush" Color="#5EEAD4" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#444444" />
+    <SolidColorBrush x:Key="ThumbBrush" Color="#B6B6B2" />
+    <SolidColorBrush x:Key="SimulatorSurfaceBrush" Color="#292929" />
+    <SolidColorBrush x:Key="SimulatorHeaderBrush" Color="#303030" />
+    <SolidColorBrush x:Key="SimulatorControlBrush" Color="#1F1F1F" />
+    <SolidColorBrush x:Key="SimulatorLogBrush" Color="#1B1B1B" />
+    <SolidColorBrush x:Key="SimulatorBorderBrush" Color="#4A4A4A" />
+</ResourceDictionary>

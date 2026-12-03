@@ -1,0 +1,130 @@
+<Window x:Class="PlayState.App.Views.EventCycleNameWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Save event cycle"
+        Width="500"
+        SizeToContent="Height"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        ShowInTaskbar="False"
+        Background="Transparent"
+        AllowsTransparency="True"
+        SnapsToDevicePixels="True"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="QuietButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="Margin" Value="0,14,0,5" />
+        </Style>
+    </Window.Resources>
+
+    <Border Margin="18"
+            Background="{DynamicResource AppBackgroundBrush}"
+            BorderBrush="{DynamicResource BorderBrush}"
+            BorderThickness="1"
+            CornerRadius="12">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="28" ShadowDepth="6" Opacity="0.45" />
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Grid.Row="0"
+                    Background="{DynamicResource SurfaceAltBrush}"
+                    CornerRadius="11,11,0,0"
+                    Padding="20,14"
+                    MouseLeftButtonDown="Header_OnMouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="SIMULATION"
+                                   FontSize="10" FontWeight="Bold"
+                                   Foreground="{DynamicResource MutedTextBrush}" />
+                        <TextBlock Text="Save event cycle"
+                                   FontSize="18" FontWeight="SemiBold"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                    <Button Grid.Column="1"
+                            Content="×"
+                            Width="30"
+                            Height="30"
+                            Padding="0"
+                            FontSize="18"
+                            Background="Transparent"
+                            Foreground="{DynamicResource MutedTextBrush}"
+                            ToolTip="Close"
+                            AutomationProperties.Name="Close save cycle dialog"
+                            Click="Cancel_OnClick" />
+                </Grid>
+            </Border>
+
+            <StackPanel Grid.Row="1" Margin="22,4,22,18">
+                <TextBlock Text="CYCLE NAME" Style="{StaticResource FieldLabel}" Margin="0,14,0,5" />
+                <TextBox x:Name="NameBox"
+                         MaxLength="80"
+                         AutomationProperties.Name="Cycle name"
+                         ToolTip="For example, Request failure" />
+                <TextBlock Text="Use a short description such as Request failure."
+                           FontSize="11"
+                           Margin="0,5,0,0"
+                           Foreground="{DynamicResource MutedTextBrush}" />
+
+                <TextBlock Text="EVENT SEQUENCE" Style="{StaticResource FieldLabel}" />
+                <Border Padding="10,8"
+                        MaxHeight="130"
+                        Background="{DynamicResource SimulatorSurfaceBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="6">
+                    <ScrollViewer MaxHeight="112" VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="CyclePreview"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource TextBrush}"
+                                   AutomationProperties.Name="Cycle event sequence" />
+                    </ScrollViewer>
+                </Border>
+
+                <TextBlock x:Name="ErrorText"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           TextWrapping="Wrap"
+                           Visibility="Collapsed"
+                           Margin="0,12,0,0"
+                           AutomationProperties.Name="Cycle name validation" />
+            </StackPanel>
+
+            <Border Grid.Row="2"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,1,0,0"
+                    CornerRadius="0,0,11,11"
+                    Padding="18,12">
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel"
+                            IsCancel="True"
+                            Style="{StaticResource QuietButton}"
+                            Click="Cancel_OnClick" />
+                    <Button Content="Save cycle"
+                            IsDefault="True"
+                            Click="Save_OnClick" />
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</Window>

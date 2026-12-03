@@ -1,0 +1,36 @@
+# PlayState documentation
+
+PlayState is a native Windows FSM simulator: write a machine in a Mermaid-like DSL, see it as a graph, and drive it with events. Everything is stored locally as JSON. The scrypt auth core is tested and retained for the final increment; the shell currently opens straight into the workspace.
+
+## Start here
+
+1. [Product](./product.md) — what the app does and what it deliberately does not do.
+2. [Architecture](./architecture.md) — project boundaries and data flow.
+3. [Development](./development.md) — verified commands and conventions.
+4. [Testing](./testing.md) — what is actually covered and the measured results.
+5. [Simulation guide](./simulation-guide.md) — how to step, run, and inspect a machine.
+
+## Index
+
+| Document | Purpose |
+| --- | --- |
+| [Product](./product.md) | Product story, feature inventory, non-goals |
+| [Architecture](./architecture.md) | Stack, entry points, modules, storage boundaries |
+| [Development](./development.md) | Prerequisites, commands, structure, conventions |
+| [Configuration](./configuration.md) | Local files, settings, security notes |
+| [Testing](./testing.md) | Test suites, commands, measured gates |
+| [Simulation guide](./simulation-guide.md) | Simulator controls, event processing, and example walkthrough |
+| [Deployment](./deployment.md) | Build artifacts and packaging state |
+| [Changelog](./changelog.md) | Release history pointer |
+| [Visual identity](./visual-identity.md) | Palette, PlayState mark, Staterina mascot direction |
+
+## Canonical sources of truth
+
+| Subject | File |
+| --- | --- |
+| Dependencies and commands | [`../PlayState.slnx`](../PlayState.slnx), `../src/*/*.csproj` |
+| DSL grammar behaviour | [`../src/PlayState.Core/Parsing/FsmParser.cs`](../src/PlayState.Core/Parsing/FsmParser.cs) |
+| Simulator behaviour | [`../src/PlayState.Core/Simulation/FsmSimulator.cs`](../src/PlayState.Core/Simulation/FsmSimulator.cs) |
+| Persisted shapes | [`../src/PlayState.Core/Storage/`](../src/PlayState.Core/Storage/) |
+| Theme colors | [`../src/PlayState.App/Themes/`](../src/PlayState.App/Themes/) |
+| Icon generation | [`../tools/build-icon.ps1`](../tools/build-icon.ps1) |

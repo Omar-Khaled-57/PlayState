@@ -1,0 +1,651 @@
+<UserControl x:Class="PlayState.App.Views.WorkspaceView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:PlayState.App.Views"
+             PreviewKeyDown="WorkspaceView_OnPreviewKeyDown"
+             Background="{DynamicResource AppBackgroundBrush}">
+    <UserControl.Resources>
+        <DataTemplate x:Key="SimulatorActionIconTemplate">
+            <Viewbox Width="16" Height="16"
+                     HorizontalAlignment="Center"
+                     VerticalAlignment="Center"
+                     Stretch="Uniform">
+                <Path Data="{Binding}"
+                      Fill="Transparent"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type Button}}}"
+                      StrokeThickness="2"
+                      StrokeStartLineCap="Round"
+                      StrokeEndLineCap="Round"
+                      StrokeLineJoin="Round" />
+            </Viewbox>
+        </DataTemplate>
+        <DataTemplate x:Key="SimulatorEventSuggestionTemplate">
+            <Grid Margin="4,2" MinHeight="34">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="3" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <Border x:Name="SuggestionAccent"
+                        Grid.RowSpan="2"
+                        Background="{DynamicResource BorderBrush}"
+                        Opacity="0.35"
+                        CornerRadius="2" />
+                <StackPanel Grid.Column="1" Grid.RowSpan="2" Margin="7,0,8,0" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding EventName}"
+                               Foreground="{DynamicResource TextBrush}"
+                               FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding FlowDescription}"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               FontSize="10"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+                <TextBlock Grid.Column="2"
+                           Grid.RowSpan="2"
+                           Text="{Binding StatusText}"
+                           Foreground="{DynamicResource MutedTextBrush}"
+                           FontSize="10"
+                           VerticalAlignment="Center" />
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding IsPossible}" Value="True">
+                    <Setter TargetName="SuggestionAccent" Property="Background" Value="{DynamicResource AccentBrush}" />
+                    <Setter TargetName="SuggestionAccent" Property="Opacity" Value="0.55" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <Style x:Key="QuietButtonStyle" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+        </Style>
+    </UserControl.Resources>
+    <Grid x:Name="WorkspaceLayout" Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="5*" MinHeight="200" />
+            <RowDefinition Height="8" />
+            <RowDefinition Height="3*" MinHeight="240" />
+        </Grid.RowDefinitions>
+
+        <StackPanel x:Name="WorkspaceWarnings" Grid.Row="0">
+            <Border Margin="0,0,0,8"
+                    Padding="10,8"
+                    Background="{DynamicResource SurfaceAltBrush}"
+                    BorderBrush="{DynamicResource ErrorBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="{Binding HasLoadWarning, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding LoadWarning}"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           TextWrapping="Wrap" />
+            </Border>
+
+            <Border Margin="0,0,0,8"
+                    Padding="10,8"
+                    Background="{DynamicResource SurfaceAltBrush}"
+                    BorderBrush="{DynamicResource ErrorBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Visibility="{Binding HasSaveWarning, Converter={StaticResource BoolToVisibility}}">
+                <TextBlock Text="{Binding SaveWarning}"
+                           Foreground="{DynamicResource ErrorBrush}"
+                           TextWrapping="Wrap" />
+            </Border>
+        </StackPanel>
+
+        <Border x:Name="WorkspaceToolbar" Grid.Row="1"
+                Padding="12,10"
+                Margin="0,0,0,12"
+                Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,18,0">
+                    <TextBlock Text="WORKSPACE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource MutedTextBrush}" />
+                    <ComboBox Width="230" Margin="0,4,0,0" ItemsSource="{Binding Machines}"
+                              SelectedItem="{Binding SelectedMachine}"
+                              AutomationProperties.Name="Current machine">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                    <Button Content="New" Command="{Binding NewMachineCommand}" />
+                    <Button Content="Add state" Click="AddState_OnClick" />
+                    <Button Content="Delete workspace" Command="{Binding DeleteMachineCommand}" Style="{StaticResource QuietButtonStyle}" />
+                    <Button Content="Import" Command="{Binding ImportCommand}" Style="{StaticResource QuietButtonStyle}" />
+                    <Button Content="Export .fsm" Command="{Binding ExportDslCommand}" Style="{StaticResource QuietButtonStyle}" />
+                    <Button Content="Export .json" Command="{Binding ExportJsonCommand}" Style="{StaticResource QuietButtonStyle}" />
+                </WrapPanel>
+                <WrapPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <StackPanel Orientation="Horizontal" Margin="4,0,8,0" VerticalAlignment="Center">
+                        <TextBlock Text="Theme" VerticalAlignment="Center" Margin="0,0,7,0"
+                                   Foreground="{DynamicResource MutedTextBrush}" />
+                        <ComboBox Width="140"
+                                  ItemsSource="{Binding ThemeOptions}"
+                                  SelectedItem="{Binding SelectedTheme}"
+                                  AutomationProperties.Name="Theme" />
+                    </StackPanel>
+                    <Button Width="34" Height="32" Padding="8,6"
+                            Command="{Binding ToggleLayoutCommand}"
+                            ContentTemplate="{StaticResource SimulatorActionIconTemplate}"
+                            ToolTipService.InitialShowDelay="350"
+                            AutomationProperties.Name="Toggle graph direction">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource QuietButtonStyle}">
+                                <Setter Property="Content" Value="{StaticResource LucideColumns3Geometry}" />
+                                <Setter Property="ToolTip" Value="Switch to horizontal view" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding TopToBottom}" Value="True">
+                                        <Setter Property="Content" Value="{StaticResource LucideColumns3Geometry}" />
+                                        <Setter Property="ToolTip" Value="Switch to horizontal view" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding TopToBottom}" Value="False">
+                                        <Setter Property="Content" Value="{StaticResource LucideRows3Geometry}" />
+                                        <Setter Property="ToolTip" Value="Switch to vertical view" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
+                    <Button Content="Auto layout" Command="{Binding AutoLayoutCommand}" ToolTip="Clear dragged positions and re-run the automatic layout" Style="{StaticResource QuietButtonStyle}" />
+                    <Button Content="Reset data" Command="{Binding ResetLocalDataCommand}" Style="{StaticResource QuietButtonStyle}" />
+                </WrapPanel>
+            </Grid>
+        </Border>
+
+        <Grid x:Name="WorkspacePanes" Grid.Row="2">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="340" MinWidth="270" />
+                <ColumnDefinition Width="8" />
+                <ColumnDefinition Width="*" MinWidth="360" />
+            </Grid.ColumnDefinitions>
+
+            <Border x:Name="DslEditorPanel" Grid.Column="0"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10"
+                    Padding="14">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" MinHeight="80" />
+                        <RowDefinition Height="8" />
+                        <RowDefinition Height="128" MinHeight="60" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                        <TextBlock Text="FSM DSL" FontWeight="SemiBold" FontSize="14" />
+                        <TextBlock Text="  |  edit machine definition" Foreground="{DynamicResource MutedTextBrush}" FontSize="11" VerticalAlignment="Bottom" />
+                    </StackPanel>
+
+                    <TextBox Grid.Row="1"
+                             Text="{Binding Source, UpdateSourceTrigger=PropertyChanged}"
+                             IsEnabled="{Binding HasSelectedMachine}"
+                             AcceptsReturn="True"
+                             FontFamily="Consolas"
+                             FontSize="13"
+                             Padding="10"
+                             VerticalScrollBarVisibility="Auto"
+                             HorizontalScrollBarVisibility="Auto"
+                             TextWrapping="NoWrap"
+                             AutomationProperties.Name="FSM DSL editor" />
+
+                    <TextBlock Grid.Row="1"
+                               Text="Create or select a machine to edit its DSL."
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Center"
+                               TextWrapping="Wrap"
+                               IsHitTestVisible="False"
+                               AutomationProperties.Name="No machine selected">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding HasSelectedMachine}" Value="False">
+                                        <Setter Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+
+                    <GridSplitter Grid.Row="2"
+                                  ResizeDirection="Rows"
+                                  ResizeBehavior="PreviousAndNext"
+                                  HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="Resize issues panel" />
+
+                    <Grid Grid.Row="3" Margin="0,4,0,0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Issues" FontWeight="SemiBold" Margin="0,0,0,6" />
+                        <ListBox Grid.Row="1"
+                                 ItemsSource="{Binding Issues}"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 AutomationProperties.Name="Parser issues">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" />
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <GridSplitter x:Name="EditorGraphSplitter" Grid.Column="1"
+                          ResizeDirection="Columns"
+                          ResizeBehavior="PreviousAndNext"
+                          AutomationProperties.Name="Resize DSL and graph panes" />
+
+            <Border x:Name="GraphPanel" Grid.Column="2"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="10">
+                <Grid>
+                    <views:GraphView DataContext="{Binding}" />
+                    <Button x:Name="GraphFullScreenButton"
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Top"
+                            Margin="10"
+                            Panel.ZIndex="20"
+                            Content="{StaticResource LucideExpandGeometry}"
+                            ContentTemplate="{StaticResource LucideIconTemplate}"
+                            Width="34"
+                            Height="32"
+                            Padding="8,6"
+                            Style="{StaticResource QuietButtonStyle}"
+                            ToolTip="Expand the graph to full screen"
+                            AutomationProperties.Name="Expand graph to full screen"
+                            Click="GraphFullScreen_OnClick" />
+                </Grid>
+            </Border>
+        </Grid>
+
+        <GridSplitter x:Name="SimulatorSplitter" Grid.Row="3"
+                      ResizeDirection="Rows"
+                      ResizeBehavior="PreviousAndNext"
+                      HorizontalAlignment="Stretch"
+                      AutomationProperties.Name="Resize simulator panel" />
+
+        <Border x:Name="SimulatorPanel" Grid.Row="4"
+                Padding="10"
+                Background="{DynamicResource SimulatorSurfaceBrush}"
+                BorderBrush="{DynamicResource SimulatorBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="10">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="8" />
+                    <RowDefinition Height="*" MinHeight="48" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Column="0" Grid.RowSpan="4"
+                        Margin="0,0,8,0"
+                        Padding="4,7"
+                        Background="{DynamicResource SimulatorControlBrush}"
+                        CornerRadius="7">
+                    <StackPanel VerticalAlignment="Top">
+                        <Button Width="32" Height="32" Padding="5" Margin="0,2"
+                                Content="{StaticResource LucideStepForwardGeometry}"
+                                ContentTemplate="{StaticResource SimulatorActionIconTemplate}"
+                                Command="{Binding Simulator.StepCommand}"
+                                ToolTip="Step one event"
+                                ToolTipService.InitialShowDelay="350"
+                                ToolTipService.Placement="Right"
+                                AutomationProperties.Name="Step one event"
+                                Style="{StaticResource QuietButtonStyle}" />
+                        <Button Width="32" Height="32" Padding="5" Margin="0,2"
+                                Command="{Binding Simulator.ToggleRunCommand}"
+                                ToolTip="{Binding Simulator.RunButtonLabel}"
+                                ToolTipService.InitialShowDelay="350"
+                                ToolTipService.Placement="Right"
+                                AutomationProperties.Name="Toggle simulation playback">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource QuietButtonStyle}">
+                                    <Setter Property="Content" Value="{StaticResource LucidePlayGeometry}" />
+                                    <Setter Property="ContentTemplate" Value="{StaticResource SimulatorActionIconTemplate}" />
+                                    <Setter Property="Padding" Value="5" />
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Simulator.IsRunning}" Value="True">
+                                            <Setter Property="Content" Value="{StaticResource LucidePauseGeometry}" />
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button Width="32" Height="32" Padding="5" Margin="0,2"
+                                Content="{StaticResource LucideRotateCcwGeometry}"
+                                ContentTemplate="{StaticResource SimulatorActionIconTemplate}"
+                                Command="{Binding Simulator.ResetCommand}"
+                                ToolTip="Reset simulation"
+                                ToolTipService.InitialShowDelay="350"
+                                ToolTipService.Placement="Right"
+                                AutomationProperties.Name="Reset simulation"
+                                Style="{StaticResource QuietButtonStyle}" />
+                        <Button Width="32" Height="32" Padding="5" Margin="0,2"
+                                Content="{StaticResource LucideBrushCleaningGeometry}"
+                                ContentTemplate="{StaticResource SimulatorActionIconTemplate}"
+                                Command="{Binding Simulator.ClearLogCommand}"
+                                ToolTip="Clear log"
+                                ToolTipService.InitialShowDelay="350"
+                                ToolTipService.Placement="Right"
+                                AutomationProperties.Name="Clear simulation log"
+                                Style="{StaticResource QuietButtonStyle}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="1" Grid.Row="0"
+                        Margin="0,0,0,8"
+                        Padding="10,7"
+                        Background="{DynamicResource SimulatorHeaderBrush}"
+                        CornerRadius="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="SIMULATOR" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                                <Ellipse Width="6" Height="6" Margin="10,0,5,0"
+                                         Fill="{Binding SimulatorCurrentStateBrush}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Text="{Binding Simulator.CurrentState}"
+                                           Foreground="{Binding SimulatorCurrentStateTextBrush}"
+                                           FontWeight="SemiBold" FontSize="15" />
+                            </StackPanel>
+                            <TextBlock Text="{Binding Simulator.RunStatus}" Margin="0,3,0,0"
+                                       FontSize="11" TextTrimming="CharacterEllipsis"
+                                       Foreground="{DynamicResource MutedTextBrush}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Border Margin="0,0,6,0" Padding="8,5"
+                                    Background="{DynamicResource SimulatorSurfaceBrush}" CornerRadius="6">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Jump to" VerticalAlignment="Center" Margin="0,0,7,0"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
+                                    <ComboBox Width="150"
+                                              ItemsSource="{Binding Simulator.StateNames}"
+                                              SelectedItem="{Binding Simulator.SelectedState, Mode=TwoWay}"
+                                              ToolTip="Move the simulation to any state"
+                                              AutomationProperties.Name="Jump to state" />
+                                </StackPanel>
+                            </Border>
+                            <Border MinWidth="58" Padding="8,4"
+                                    Background="{DynamicResource SimulatorSurfaceBrush}" CornerRadius="6"
+                                    AutomationProperties.Name="Simulation steps">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="Steps" HorizontalAlignment="Center" FontSize="10"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
+                                    <TextBlock Text="{Binding Simulator.StepCount}" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               FontSize="14" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                            <Border Margin="6,0,0,0" MinWidth="58" Padding="8,4"
+                                    Background="{DynamicResource SimulatorSurfaceBrush}" CornerRadius="6"
+                                    AutomationProperties.Name="Queued events">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                    <TextBlock Text="Queued" HorizontalAlignment="Center" FontSize="10"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
+                                    <TextBlock Text="{Binding Simulator.QueuedCount}" HorizontalAlignment="Center"
+                                               Foreground="{DynamicResource AccentBrush}"
+                                               FontSize="14" FontWeight="SemiBold" />
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <Grid Grid.Column="1" Grid.Row="1" Margin="0,0,0,2">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="1.05*" />
+                        <ColumnDefinition Width="2*" />
+                        <ColumnDefinition Width="0.95*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Padding="7,3" Margin="0,0,8,0"
+                            Background="{DynamicResource SimulatorControlBrush}" CornerRadius="7">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Event" VerticalAlignment="Center" Margin="0,0,7,0"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                                <TextBox x:Name="EventTextBox" Width="155" Height="34"
+                                         Style="{StaticResource RoundedInputTextBoxStyle}"
+                                         Padding="4,2"
+                                         VerticalContentAlignment="Center"
+                                         Text="{Binding Simulator.EventText, UpdateSourceTrigger=PropertyChanged}"
+                                         ToolTip="Type an event name; use the suggestions to complete it"
+                                         AutomationProperties.Name="Event name" Margin="0,0,5,0"
+                                         PreviewKeyDown="EventTextBox_OnPreviewKeyDown" />
+                                <Button Content="All" Click="ShowAllEvents_OnClick" Style="{StaticResource QuietButtonStyle}"
+                                        ToolTip="Browse all events" Margin="0,0,5,0" />
+                                <Button Content="Post" Command="{Binding Simulator.PostCommand}" ToolTip="Queue this event" />
+                            </StackPanel>
+                            <Popup x:Name="EventSuggestionsPopup"
+                                   PlacementTarget="{Binding ElementName=EventTextBox}"
+                                   Placement="Bottom"
+                                   IsOpen="{Binding Simulator.IsEventSuggestionsOpen, Mode=TwoWay}"
+                                   StaysOpen="False"
+                                   AllowsTransparency="True"
+                                   Focusable="False">
+                                <Border Width="280" MaxHeight="220"
+                                        Background="{DynamicResource SurfaceAltBrush}"
+                                        BorderBrush="{DynamicResource AccentBrush}"
+                                        BorderThickness="1" CornerRadius="6">
+                                    <ListBox x:Name="EventSuggestionList"
+                                             ItemsSource="{Binding Simulator.EventSuggestions}"
+                                             Background="Transparent" BorderThickness="0"
+                                             MaxHeight="218"
+                                             ItemTemplate="{StaticResource SimulatorEventSuggestionTemplate}"
+                                             PreviewKeyDown="EventSuggestionList_OnPreviewKeyDown"
+                                             MouseLeftButtonUp="EventSuggestionList_OnMouseLeftButtonUp" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="1" Padding="7,3" Margin="0,0,8,0"
+                            Background="{DynamicResource SimulatorControlBrush}" CornerRadius="7">
+                        <Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <CheckBox Content="Auto events" IsChecked="{Binding Simulator.IsAuto}"
+                                          VerticalAlignment="Center" Margin="0,0,8,0" />
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Cycle" VerticalAlignment="Center" Margin="0,0,6,0"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
+                                    <TextBox x:Name="CycleEventsTextBox" Width="210" Height="34"
+                                             Style="{StaticResource RoundedInputTextBoxStyle}"
+                                             Padding="4,2"
+                                             VerticalContentAlignment="Center"
+                                             Text="{Binding Simulator.AutoEvents, UpdateSourceTrigger=PropertyChanged}"
+                                             ToolTip="Type comma-separated events; choose suggestions as you go"
+                                             AutomationProperties.Name="Auto event cycle"
+                                             PreviewKeyDown="CycleEventsTextBox_OnPreviewKeyDown"
+                                             GotKeyboardFocus="CycleEventsTextBox_OnGotKeyboardFocus"
+                                             Margin="0,0,5,0" />
+                                    <Button Content="All" Click="ShowAllCycleEvents_OnClick"
+                                            Style="{StaticResource QuietButtonStyle}"
+                                            ToolTip="Browse all events for the cycle" />
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSavedCycleMode}" Value="True">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="Saved" VerticalAlignment="Center" Margin="0,0,6,0"
+                                               Foreground="{DynamicResource MutedTextBrush}" />
+                                    <ComboBox Width="200" Height="34"
+                                              VerticalContentAlignment="Center"
+                                              ItemsSource="{Binding SavedEventCycleNames}"
+                                              SelectedItem="{Binding SelectedSavedEventCycleName, Mode=TwoWay}"
+                                              IsEnabled="{Binding HasSavedEventCycles}"
+                                              ToolTip="Select a saved cycle for this machine"
+                                              AutomationProperties.Name="Saved event cycle" Margin="0,0,5,0">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis"
+                                                           VerticalAlignment="Center"
+                                                           ToolTip="{Binding}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <Button Content="Delete" Click="DeleteSavedEventCycle_OnClick"
+                                            IsEnabled="{Binding HasSelectedSavedEventCycle}"
+                                            Style="{StaticResource QuietButtonStyle}"
+                                            ToolTip="Delete the selected saved cycle" />
+                                    <StackPanel.Style>
+                                        <Style TargetType="StackPanel">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsSavedCycleMode}" Value="True">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </StackPanel.Style>
+                                </StackPanel>
+                                <Button Content="Save" Click="SaveEventCycle_OnClick"
+                                        ToolTip="Name and save the current event cycle" />
+                                <Button Content="{Binding CycleModeButtonLabel}"
+                                        Command="{Binding ToggleCycleModeCommand}"
+                                        Style="{StaticResource QuietButtonStyle}"
+                                        ToolTip="Switch between editing the cycle and choosing a saved cycle" />
+                            </StackPanel>
+                            <Popup x:Name="CycleEventSuggestionsPopup"
+                                   PlacementTarget="{Binding ElementName=CycleEventsTextBox}"
+                                   Placement="Bottom"
+                                   IsOpen="{Binding Simulator.IsCycleEventSuggestionsOpen, Mode=TwoWay}"
+                                   StaysOpen="False"
+                                   AllowsTransparency="True"
+                                   Focusable="False">
+                                <Border Width="280" MaxHeight="220"
+                                        Background="{DynamicResource SurfaceAltBrush}"
+                                        BorderBrush="{DynamicResource AccentBrush}"
+                                        BorderThickness="1" CornerRadius="6">
+                                    <ListBox x:Name="CycleEventSuggestionList"
+                                             ItemsSource="{Binding Simulator.CycleEventSuggestions}"
+                                             Background="Transparent" BorderThickness="0"
+                                             MaxHeight="218"
+                                             ItemTemplate="{StaticResource SimulatorEventSuggestionTemplate}"
+                                             PreviewKeyDown="CycleEventSuggestionList_OnPreviewKeyDown"
+                                             MouseLeftButtonUp="CycleEventSuggestionList_OnMouseLeftButtonUp" />
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </Border>
+                    <Border Grid.Column="2" Padding="8,5"
+                            Background="{DynamicResource SimulatorControlBrush}" CornerRadius="7">
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="Run speed" Width="66" VerticalAlignment="Center" Margin="0,0,5,0"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                                <Slider Width="86" Minimum="100" Maximum="3000" Value="{Binding Simulator.SpeedMs}"
+                                        VerticalAlignment="Center" AutomationProperties.Name="Run speed in milliseconds" />
+                                <TextBox Style="{StaticResource NumericValueTextBoxStyle}"
+                                         Text="{Binding Simulator.SpeedMs, Mode=OneWay}"
+                                         Tag="Speed"
+                                         ToolTip="Double-click to enter a value from 100 to 3000 ms"
+                                         AutomationProperties.Name="Run speed value"
+                                         PreviewMouseDoubleClick="NumericValue_OnMouseDoubleClick"
+                                         PreviewKeyDown="NumericValue_OnPreviewKeyDown"
+                                         LostKeyboardFocus="NumericValue_OnLostKeyboardFocus" />
+                                <TextBlock Text="ms" Margin="2,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,3,0,0">
+                                <TextBlock Text="Period" Width="66" VerticalAlignment="Center" Margin="0,0,5,0"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                                <Slider Width="86" Minimum="100" Maximum="5000" Value="{Binding Simulator.PeriodMs}"
+                                        VerticalAlignment="Center" AutomationProperties.Name="Auto period in milliseconds" />
+                                <TextBox Style="{StaticResource NumericValueTextBoxStyle}"
+                                         Text="{Binding Simulator.PeriodMs, Mode=OneWay}"
+                                         Tag="Period"
+                                         ToolTip="Double-click to enter a value from 100 to 5000 ms"
+                                         AutomationProperties.Name="Auto period value"
+                                         PreviewMouseDoubleClick="NumericValue_OnMouseDoubleClick"
+                                         PreviewKeyDown="NumericValue_OnPreviewKeyDown"
+                                         LostKeyboardFocus="NumericValue_OnLostKeyboardFocus" />
+                                <TextBlock Text="ms" Margin="2,0,0,0" VerticalAlignment="Center"
+                                           Foreground="{DynamicResource MutedTextBrush}" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <GridSplitter Grid.Column="1" Grid.Row="2"
+                              ResizeDirection="Rows"
+                              ResizeBehavior="PreviousAndNext"
+                              HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="Resize simulation log" />
+
+                <Border Grid.Column="1" Grid.Row="3"
+                        Background="{DynamicResource SimulatorLogBrush}"
+                        BorderBrush="{DynamicResource SimulatorBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="8"
+                        ClipToBounds="True">
+                    <ListBox x:Name="SimulatorLogList"
+                             Background="Transparent"
+                             BorderThickness="0"
+                             ItemsSource="{Binding Simulator.Log}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                             AutomationProperties.Name="Simulation event log">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="72" />
+                                        <ColumnDefinition Width="86" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Grid.Column="0" Text="{Binding Timestamp, StringFormat='HH:mm:ss'}"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" />
+                                    <TextBlock Grid.Column="1" Text="{Binding Kind}" FontWeight="SemiBold"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Message}" TextWrapping="Wrap"
+                                               Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType={x:Type ListBoxItem}}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

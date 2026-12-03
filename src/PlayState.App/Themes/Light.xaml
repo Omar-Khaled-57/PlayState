@@ -1,0 +1,40 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Salt & Pepper in daylight: clean neutral paper and charcoal surfaces,
+         with teal reserved for actions and active states. -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#F2F2F0" />
+    <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SurfaceAltBrush" Color="#E9E9E6" />
+    <SolidColorBrush x:Key="TextBrush" Color="#171716" />
+    <SolidColorBrush x:Key="MutedTextBrush" Color="#292927" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#0A625B" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#09564F" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#084D47" />
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="AccentPressedTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ButtonAccentBrush" Color="#008174" />
+    <SolidColorBrush x:Key="ButtonAccentHoverBrush" Color="#00776C" />
+    <SolidColorBrush x:Key="ButtonAccentPressedBrush" Color="#00695C" />
+    <SolidColorBrush x:Key="ButtonAccentTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="DisabledButtonBrush" Color="#D4E1DE" />
+    <SolidColorBrush x:Key="DisabledButtonTextBrush" Color="#293F3A" />
+    <SolidColorBrush x:Key="BorderBrush" Color="#777773" />
+    <SolidColorBrush x:Key="ErrorBrush" Color="#A61B1B" />
+    <SolidColorBrush x:Key="CloseHoverBrush" Color="#991B1B" />
+    <SolidColorBrush x:Key="ClosePressedBrush" Color="#7F1D1D" />
+    <SolidColorBrush x:Key="CloseTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="NodeBrush" Color="#EEEEEB" />
+    <SolidColorBrush x:Key="EdgeBrush" Color="#555552" />
+    <SolidColorBrush x:Key="HoverBrush" Color="#DDDDDA" />
+    <SolidColorBrush x:Key="SelectionBrush" Color="#C8E8E2" />
+    <SolidColorBrush x:Key="SelectionTextBrush" Color="#123B36" />
+    <SolidColorBrush x:Key="FocusBrush" Color="#0A625B" />
+    <SolidColorBrush x:Key="TrackBrush" Color="#B8B8B3" />
+    <SolidColorBrush x:Key="ThumbBrush" Color="#444441" />
+    <SolidColorBrush x:Key="SimulatorSurfaceBrush" Color="#E8E8E5" />
+    <SolidColorBrush x:Key="SimulatorHeaderBrush" Color="#DEDEDA" />
+    <SolidColorBrush x:Key="SimulatorControlBrush" Color="#F7F7F5" />
+    <SolidColorBrush x:Key="SimulatorLogBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="SimulatorBorderBrush" Color="#858580" />
+</ResourceDictionary>
