@@ -1,6 +1,8 @@
 # PlayState documentation
 
-PlayState is a native Windows FSM simulator: write a machine in a Mermaid-like DSL, see it as a graph, and drive it with events. Everything is stored locally as JSON. The scrypt auth core is tested and retained for the final increment; the shell currently opens straight into the workspace.
+PlayState is a native Windows FSM simulator: write a machine in a Mermaid-like DSL, see it as a graph, and drive it with events. Everything is stored locally as JSON. The scrypt auth core backs a local sign-in/sign-up gate; signed-in state persists until explicit sign-out or **Reset data**.
+
+Current version: **0.2.0**.
 
 ## Start here
 

@@ -9,6 +9,7 @@ public static class StoragePaths
         AppFolderName);
 
     public static string AccountFile => Path.Combine(AppDataDirectory, "account.json");
+    public static string AccountBackupFile => Path.Combine(AppDataDirectory, "account.bak");
     public static string WorkspaceFile => Path.Combine(AppDataDirectory, "workspace.json");
     public static string WorkspaceBackupFile => Path.Combine(AppDataDirectory, "workspace.bak");
 

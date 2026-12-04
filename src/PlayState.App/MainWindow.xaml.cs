@@ -27,6 +27,8 @@ public partial class MainWindow : Window
         Height = Math.Clamp(900, MinHeight, Math.Max(MinHeight, area.Height - 48));
         Left = area.Left + (area.Width - Width) / 2;
         Top = area.Top + (area.Height - Height) / 2;
+        MaxWidth = area.Width;
+        MaxHeight = area.Height;
     }
 
     protected override void OnClosing(CancelEventArgs e)
@@ -39,6 +41,24 @@ public partial class MainWindow : Window
         }
 
         base.OnClosing(e);
+    }
+
+    private void ProfileButton_OnClick(object sender, RoutedEventArgs e)
+    {
+        if (DataContext is not MainViewModel main || !main.IsSignedIn)
+        {
+            return;
+        }
+
+        var dialog = new Views.ProfileWindow(main.Auth) { Owner = this };
+        dialog.ShowDialog();
+
+        // Refresh the top-corner avatar / name after any edits, then honor sign-out.
+        main.RefreshAccount();
+        if (dialog.SignOutRequested)
+        {
+            main.SignOut();
+        }
     }
 
     private void MinimizeButton_OnClick(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;

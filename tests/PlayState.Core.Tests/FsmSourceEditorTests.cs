@@ -192,4 +192,57 @@ public class FsmSourceEditorTests
         Assert.Throws<InvalidOperationException>(() =>
             editor.AddState(Machine, new StateEdit { Name = "has space" }));
     }
+
+    [Fact]
+    public void Add_state_emits_requested_connections()
+    {
+        var editor = new FsmSourceEditor();
+
+        var updated = editor.AddState(Machine, new StateEdit
+        {
+            Name = "Jammed",
+            EntryActions = new[] { "lock_door()" },
+            ExitActions = new[] { "unlock_door()" },
+            Transitions = new StateTransitionEdit[]
+            {
+                new() { Other = "Locked", Event = "jam", Guard = "has_power", Action = "alarm()", Incoming = false },
+                new() { Other = "Unlocked", Event = "clear", Incoming = true }
+            }
+        }).Replace("\r\n", "\n");
+
+        // actions still emitted
+        Assert.Contains("entry / lock_door()", updated);
+        Assert.Contains("exit / unlock_door()", updated);
+        // connections emitted: new -> other and other -> new
+        Assert.Contains("Jammed --> Locked : jam [has_power] / alarm()", updated);
+        Assert.Contains("Unlocked --> Jammed : clear", updated);
+        // no longer a non-connected state; still parses
+        Assert.True(new FsmParser().Parse(updated).Success);
+    }
+
+    [Fact]
+    public void Add_state_connection_requires_existing_target()
+    {
+        var editor = new FsmSourceEditor();
+
+        Assert.Throws<InvalidOperationException>(() =>
+            editor.AddState(Machine, new StateEdit
+            {
+                Name = "Jammed",
+                Transitions = new StateTransitionEdit[] { new() { Other = "Nope" } }
+            }));
+    }
+
+    [Fact]
+    public void Add_state_connection_rejects_self_loop_target()
+    {
+        var editor = new FsmSourceEditor();
+
+        Assert.Throws<InvalidOperationException>(() =>
+            editor.AddState(Machine, new StateEdit
+            {
+                Name = "Jammed",
+                Transitions = new StateTransitionEdit[] { new() { Other = "Jammed" } }
+            }));
+    }
 }

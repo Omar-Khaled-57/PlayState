@@ -47,7 +47,23 @@ public static class StateDialogs
             .Select(candidate => candidate.Name)
             .ToArray();
 
-        var dialog = new StateEditorWindow(state, isInitial, workspace.GetStateColor(stateName), existing);
+        var transitions = definition.Transitions
+            .Where(transition =>
+                string.Equals(transition.From, stateName, StringComparison.Ordinal) ||
+                string.Equals(transition.To, stateName, StringComparison.Ordinal))
+            .Select(transition => new PlayState.Core.Editing.StateTransitionEdit
+            {
+                Other = string.Equals(transition.From, stateName, StringComparison.Ordinal)
+                    ? transition.To
+                    : transition.From,
+                Incoming = string.Equals(transition.To, stateName, StringComparison.Ordinal),
+                Event = transition.Event,
+                Guard = transition.Guard,
+                Action = transition.Action
+            })
+            .ToArray();
+
+        var dialog = new StateEditorWindow(state, isInitial, workspace.GetStateColor(stateName), existing, transitions);
         if (!Show(dialog, owner) || dialog.Result is null)
         {
             return;

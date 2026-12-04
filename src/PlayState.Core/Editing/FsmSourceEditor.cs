@@ -50,6 +50,31 @@ public sealed class FsmSourceEditor
 
         lines.InsertRange(close, block);
 
+        // Insert requested transitions connecting the new state.
+        var transitions = CleanTransitions(edit);
+        if (transitions.Count > 0)
+        {
+            var known = states.Select(state => state.Name).Append(edit.Name).ToHashSet(StringComparer.Ordinal);
+            var transitionIndent = indent;
+
+            foreach (var transition in transitions)
+            {
+                var other = transition.Other.Trim();
+                if (!known.Contains(other))
+                {
+                    throw new InvalidOperationException($"State '{other}' was not found.");
+                }
+
+                var from = transition.Incoming ? other : edit.Name;
+                var to = transition.Incoming ? edit.Name : other;
+                var line = BuildTransitionLine(transitionIndent, from, to, transition);
+
+                // Insert before the machine close; re-find it after each insert.
+                var insertAt = FindMachineClose(lines, header);
+                lines.Insert(insertAt, line);
+            }
+        }
+
         var updated = Join(lines, newLine);
         if (edit.MakeInitial || !hadInitial)
         {
@@ -85,6 +110,42 @@ public sealed class FsmSourceEditor
         if (renaming)
         {
             RenameReferences(lines, originalName, edit.Name);
+        }
+
+        if (edit.ReplaceTransitions)
+        {
+            // Replace this state's submitted connections while preserving
+            // every unrelated transition in the machine.
+            var knownStates = states
+                .Select(state => string.Equals(state.Name, originalName, StringComparison.Ordinal)
+                    ? edit.Name
+                    : state.Name)
+                .ToHashSet(StringComparer.Ordinal);
+            close = FindMachineClose(lines, header);
+            for (var index = close - 1; index > header; index--)
+            {
+                var match = TransitionRegex.Match(lines[index]);
+                if (match.Success &&
+                    (string.Equals(match.Groups[1].Value, edit.Name, StringComparison.Ordinal) ||
+                     string.Equals(match.Groups[2].Value, edit.Name, StringComparison.Ordinal)))
+                {
+                    lines.RemoveAt(index);
+                }
+            }
+
+            foreach (var transition in CleanTransitions(edit))
+            {
+                var other = transition.Other.Trim();
+                if (!knownStates.Contains(other))
+                {
+                    throw new InvalidOperationException($"State '{other}' was not found.");
+                }
+
+                var from = transition.Incoming ? other : edit.Name;
+                var to = transition.Incoming ? edit.Name : other;
+                var line = BuildTransitionLine(indent, from, to, transition);
+                lines.Insert(FindMachineClose(lines, header), line);
+            }
         }
 
         var updated = Join(lines, newLine);
@@ -250,6 +311,37 @@ public sealed class FsmSourceEditor
             .Select(action => action.Trim())
             .ToList();
 
+    private static List<StateTransitionEdit> CleanTransitions(StateEdit edit) =>
+        edit.Transitions
+            .Where(transition => !string.IsNullOrWhiteSpace(transition.Other))
+            .Where(transition => !string.Equals(transition.Other.Trim(), edit.Name, StringComparison.Ordinal))
+            .ToList();
+
+    private static string BuildTransitionLine(string indent, string from, string to, StateTransitionEdit transition)
+    {
+        var line = $"{indent}{from} --> {to}";
+
+        var ev = string.IsNullOrWhiteSpace(transition.Event) ? null : transition.Event.Trim();
+        var guard = string.IsNullOrWhiteSpace(transition.Guard) ? null : transition.Guard.Trim();
+        var action = string.IsNullOrWhiteSpace(transition.Action) ? null : transition.Action.Trim();
+
+        if (ev is not null || guard is not null || action is not null)
+        {
+            line += " : " + (ev ?? string.Empty);
+            if (guard is not null)
+            {
+                line += $" [{guard}]";
+            }
+
+            if (action is not null)
+            {
+                line += $" / {action}";
+            }
+        }
+
+        return line;
+    }
+
     private static string? CleanDescription(string? description)
     {
         if (string.IsNullOrWhiteSpace(description))
@@ -377,6 +469,29 @@ public sealed class FsmSourceEditor
             if (action.Contains('\n') || action.Contains('\r'))
             {
                 throw new InvalidOperationException("Actions must be single-line text.");
+            }
+        }
+
+        foreach (var transition in edit.Transitions.Where(transition => !string.IsNullOrWhiteSpace(transition.Other)))
+        {
+            var other = transition.Other.Trim();
+            if (!NameRegex.IsMatch(other))
+            {
+                throw new InvalidOperationException(
+                    "State names must start with a letter or underscore and contain only letters, digits, and underscores.");
+            }
+
+            if (string.Equals(other, edit.Name, StringComparison.Ordinal))
+            {
+                throw new InvalidOperationException("A connection must target a different state.");
+            }
+
+            foreach (var text in new[] { transition.Event, transition.Guard, transition.Action })
+            {
+                if (text is not null && (text.Contains('\n') || text.Contains('\r')))
+                {
+                    throw new InvalidOperationException("Transition fields must be single-line text.");
+                }
             }
         }
     }

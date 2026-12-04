@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased
+
+_Nothing yet._
+
+## v0.2.0 - 2026-12-04
+
+- Bumped app + Core version to 0.2.0; the self-contained Windows x64 installer ships as `PlayState-Setup-0.2.0-win-x64.exe`.
+- Documentation accuracy + coverage pass across `README.md` and `docs/`: corrected stale claims (local sign-in gate is no longer "deferred", persisted graph `zoom`, eventless transitions, `LOCAL · username` badge, simulator auto-cycle editing behavior, account backups/temp files, `FsmDocument` fields), expanded the local-account/profile sections, filled in packaging details, and re-verified the 105-test count, clean 0-warning build, and no-vulnerable-packages gate.
+- Added `dev/demo/PRESENTATION.md`: a student-prepared walkthrough of the app for a college professor's discussion, covering product goals, architecture, the DSL, the simulator, local-only accounts, storage, testing, and honest scope/limits.
+- Ignore generated `*_wpftmp.csproj` WPF temporaries; track `dev/demo/`.
+
+- Add-state dialog now covers state actions (entry/exit) and connections: add transitions from/to the new state to existing states with event, guard, action, and direction; new states are no longer forced standalone.
+
+- Added a local sign-in gate: first launch opens a styled sign-up page; a returning account opens sign-in; a signed-in account opens straight to the workspace.
+- Signed-in state persists across launches until explicit sign-out or data reset; passwords remain scrypt-hashed and are never shown.
+- New `LocalAccount` schema v2 adds `email`, `pfp`, `teamName`, `teamRole`, `isSignedIn`, `updatedAt`; schema v1 files still load. Sign-in accepts username or email.
+- Choosing a profile picture opens a styled 1:1 circular cropper (drag + zoom) and saves a square PNG; restyled profile top bar + buttons to match the app (correct accent colors, rounded corners, hover/pressed/focus).
+- Sign-in / sign-up inputs (incl. password + confirm password) are 35px tall with 4,2 padding.
+- Added a profile modal opened from the top-corner profile picture: edit username, email, team name + role, choose/remove a local profile picture, change password, and sign out. The title bar shows the profile picture (or generated initials).
+- Profile pictures are copied into `%APPDATA%\PlayState\avatars\`; no network calls.
+- Reset data now also removes `account.bak` and the `avatars/` folder and returns to first-run sign-up.
+- The auth page and profile modal are scrollable and clamped to the work-area height; the profile modal is resizable.
+- Added `docs`-aligned Core tests for profile fields, session persistence, password change, profile-picture storage, and email validation.
+
 ## v0.1.1 - 2026-12-03
 
 - Added a self-contained Windows x64 Inno Setup installer with per-user installation and optional desktop shortcut.

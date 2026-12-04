@@ -247,7 +247,7 @@ public partial class WorkspaceView : UserControl
             return;
         }
 
-        var dialog = new EventCycleNameWindow(preview, workspace.SavedEventCycleNames);
+        var dialog = new EventCycleNameWindow(preview, workspace.SavedEventCycleNames.Select(cycle => cycle.Name).ToArray());
         var owner = Window.GetWindow(this);
         if (owner is not null)
         {

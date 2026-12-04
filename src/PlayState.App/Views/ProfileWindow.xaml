@@ -1,0 +1,285 @@
+<Window x:Class="PlayState.App.Views.ProfileWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Profile"
+        Width="480"
+        Height="680"
+        WindowStartupLocation="CenterOwner"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ShowInTaskbar="False">
+    <Window.Resources>
+        <Style x:Key="ProfileLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+        <Style x:Key="ProfileInput" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Height" Value="35" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Edge"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Focusable="False"
+                                          VerticalAlignment="Center"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ProfilePassword" TargetType="PasswordBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Height" Value="35" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="Edge"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SectionHeader" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+
+        <!-- button matching the app's default accent button: rounded, correct colors, hover/pressed/focus -->
+        <Style x:Key="ProfileButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ButtonAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ButtonAccentTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="Margin" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ButtonBorder"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"
+                                              Margin="{TemplateBinding Padding}" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource ButtonAccentHoverBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonAccentTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="Background" Value="{DynamicResource ButtonAccentPressedBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonAccentTextBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ButtonBorder" Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+                                <Setter TargetName="ButtonBorder" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="ButtonBorder" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="16" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+
+            <!-- ================= styled top bar ================= -->
+            <Border Grid.Row="0"
+                    Background="{DynamicResource SurfaceAltBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="0,0,0,1"
+                CornerRadius="15,15,0,0"
+                    Padding="20,14"
+                    MouseLeftButtonDown="TopBar_OnMouseLeftButtonDown">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- accent mark -->
+                    <Border Grid.Column="0" Width="34" Height="34" CornerRadius="9" Background="{DynamicResource ButtonAccentBrush}" Margin="0,0,12,0" VerticalAlignment="Center">
+                        <Path Width="14" Height="14" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" Fill="{DynamicResource ButtonAccentTextBrush}" Data="M0,0 L14,7 L0,14 Z" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock Text="Profile" FontSize="17" FontWeight="SemiBold" />
+                        <TextBlock Text="Manage your local account" FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,2,0,0" />
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Content="Close" Style="{StaticResource ProfileButton}" Command="{Binding CloseCommand}" />
+                </Grid>
+            </Border>
+
+            <!-- ================= scrollable body ================= -->
+            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="24" Background="Transparent">
+                <StackPanel>
+                    <!-- profile picture -->
+                    <Border Padding="14" CornerRadius="12" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,0,14">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Grid Grid.Column="0" Width="64" Height="64" Margin="0,0,14,0">
+                                <Border CornerRadius="32" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" />
+                                <Border CornerRadius="32" ClipToBounds="True" Visibility="{Binding HasPfp, Converter={StaticResource BoolToVisibility}}">
+                                    <Image Source="{Binding PfpSource}" Width="64" Height="64" Stretch="UniformToFill" />
+                                </Border>
+                                <TextBlock Text="{Binding PfpInitial}" FontSize="24" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding HasPfp, Converter={StaticResource InverseBoolToVisibility}}" />
+                            </Grid>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Style="{StaticResource SectionHeader}" Text="Profile picture" Margin="0,0,0,6" />
+                                <TextBlock Text="Choose a local image; you'll align it in a 1:1 circle. Nothing is uploaded." Foreground="{DynamicResource MutedTextBrush}" FontSize="11" Margin="0,0,0,8" TextWrapping="Wrap" />
+                                <StackPanel Orientation="Horizontal">
+                                    <Button Content="Choose picture..." Style="{StaticResource ProfileButton}" Command="{Binding ChoosePfpCommand}" />
+                                    <Button Content="Remove" Style="{StaticResource ProfileButton}" Margin="8,0,0,0"
+                                            Command="{Binding ClearPfpCommand}"
+                                            Visibility="{Binding HasPfp, Converter={StaticResource BoolToVisibility}}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- identity -->
+                    <Border Padding="14" CornerRadius="12" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Profile" />
+                            <TextBlock Style="{StaticResource ProfileLabel}" Text="Username" />
+                            <TextBox Style="{StaticResource ProfileInput}" Text="{Binding Username, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Style="{StaticResource ProfileLabel}" Text="Email" Margin="0,12,0,6" />
+                            <TextBox Style="{StaticResource ProfileInput}" Text="{Binding Email, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- team -->
+                    <Border Padding="14" CornerRadius="12" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Team" />
+                            <CheckBox Content="I'm part of a team" IsChecked="{Binding HasTeam, UpdateSourceTrigger=PropertyChanged}" Foreground="{DynamicResource TextBrush}" FontSize="13" />
+                            <Grid Margin="0,10,0,0" Visibility="{Binding HasTeam, Converter={StaticResource BoolToVisibility}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Style="{StaticResource ProfileLabel}" Text="Team name" />
+                                    <TextBox Style="{StaticResource ProfileInput}" Text="{Binding TeamName, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Style="{StaticResource ProfileLabel}" Text="Your role" />
+                                    <TextBox Style="{StaticResource ProfileInput}" Text="{Binding TeamRole, UpdateSourceTrigger=PropertyChanged}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- password -->
+                    <Border Padding="14" CornerRadius="12" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="Password" />
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="Current password" Foreground="{DynamicResource MutedTextBrush}" FontSize="12" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="********" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" VerticalAlignment="Center" ToolTip="Stored hashed; never shown" />
+                            </Grid>
+                            <TextBlock FontSize="11" Foreground="{DynamicResource MutedTextBrush}" Margin="0,0,0,10" TextWrapping="Wrap" Text="Your password is stored as a one-way scrypt hash and can't be shown. Change it below." />
+
+                            <TextBlock Style="{StaticResource ProfileLabel}" Text="Current password" />
+                            <PasswordBox x:Name="CurrentPasswordBox" Style="{StaticResource ProfilePassword}" PasswordChanged="CurrentPasswordBox_OnPasswordChanged" />
+                            <TextBlock Style="{StaticResource ProfileLabel}" Text="New password (8+ characters)" Margin="0,12,0,6" />
+                            <PasswordBox x:Name="NewPasswordBox" Style="{StaticResource ProfilePassword}" PasswordChanged="NewPasswordBox_OnPasswordChanged" />
+                            <TextBlock Style="{StaticResource ProfileLabel}" Text="Confirm new password" Margin="0,12,0,6" />
+                            <PasswordBox x:Name="ConfirmPasswordBox" Style="{StaticResource ProfilePassword}" PasswordChanged="ConfirmPasswordBox_OnPasswordChanged" />
+
+                            <Button Content="Change password" Style="{StaticResource ProfileButton}" Margin="0,12,0,0" HorizontalAlignment="Left" Command="{Binding ChangePasswordCommand}" />
+
+                            <TextBlock x:Name="PasswordMessage"
+                                       Text="{Binding PasswordMessage}"
+                                       FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
+                                       Visibility="{Binding PasswordMessage, Converter={StaticResource StringToVisibility}}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- messages -->
+                    <TextBlock Text="{Binding ErrorMessage}" Foreground="{DynamicResource ErrorBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}" />
+                    <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource AccentBrush}" FontSize="12.5" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="{Binding StatusMessage, Converter={StaticResource StringToVisibility}}" />
+
+                    <!-- actions -->
+                    <Grid Margin="0,4,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Save profile" Style="{StaticResource ProfileButton}" HorizontalAlignment="Left"
+                                Command="{Binding SaveCommand}" IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+                        <Button Grid.Column="1" Content="Sign out" Style="{StaticResource ProfileButton}" Command="{Binding SignOutCommand}" />
+                    </Grid>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Border>
+</Window>

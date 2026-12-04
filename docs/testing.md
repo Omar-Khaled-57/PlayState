@@ -8,7 +8,7 @@ Command from the project root:
 dotnet test PlayState.slnx --no-build --no-restore
 ```
 
-Measured result on this machine: **72 passed, 0 failed, 0 skipped**.
+Measured result on this machine: **105 passed, 0 failed, 0 skipped**.
 
 | File | Covers |
 | --- | --- |
@@ -19,6 +19,7 @@ Measured result on this machine: **72 passed, 0 failed, 0 skipped**.
 | `tests/PlayState.Core.Tests/JsonFileStoreTests.cs` | Atomic write, failed-write temp cleanup, one-generation backup, crash-temp recovery, recovery write that preserves the good backup, missing file, corrupt file, unsupported schema, null machine element, manual state-position round trip, normalization of older documents |
 | `tests/PlayState.Core.Tests/StatePositionTests.cs` | Manual drag position transposition between top-to-bottom and left-to-right layouts |
 | `tests/PlayState.Core.Tests/LocalAuthServiceTests.cs` | First-run account, login rejection, duplicate account refusal |
+| `tests/PlayState.Core.Tests/LocalAccountProfileTests.cs` | Email/pfp/team profile fields, schema v1->v2 load, persisted signed-in session + sign-out (no backup resurrection), username-or-email login, profile update, password change, profile-picture import/replace/clear + type rules, email validation |
 | `tests/PlayState.Core.Tests/FsmExampleLibraryTests.cs` | Built-in workflow examples parse, and workspace seeding is persisted once without replacing user machines |
 
 ## Measured quality gates
@@ -26,7 +27,7 @@ Measured result on this machine: **72 passed, 0 failed, 0 skipped**.
 | Gate | Result |
 | --- | --- |
 | Debug build | 0 warnings, 0 errors |
-| xUnit | 72 passed |
+| xUnit | 105 passed |
 | `dotnet list PlayState.slnx package --vulnerable --include-transitive` | No vulnerable packages in any project |
 | Source secret scan (case-insensitive grep for key/secret/token/password literals) | No credentials found |
 | Desktop runtime smoke | `PlayState.App.exe` launched and stayed running for 4 seconds, then was stopped cleanly |
@@ -80,7 +81,7 @@ Computed from the actual theme brush values with the WCAG relative-luminance for
 - **Lighthouse:** N/A — WPF desktop app, not web.
 - **Network throttling:** N/A — no network calls.
 - **Gitleaks / trufflehog:** not configured; the source grep above was used instead and is recorded here as the available gate.
-- **Automated UI tests:** none in the test project. Runtime UIA/synthetic-input smoke checks covered workspace controls, warning banners, autosave flush, failed close-time save cancellation and retry, valid/invalid import, export, corrupt-JSON recovery, graph drag pan and focus indicator, the create-state dialog, graph state drag persistence and keyboard state actions (Tab/Enter/Ctrl+arrow), auto-layout clearing, theme switching through the selector, the simulator jump selector, simulator action logs, auto-event checkbox lifecycle, slider keyboard adjustment, empty-workspace editor state, reset cleanup of `account.json.tmp`, and title-bar drag/double-click/right-click.
+- **Automated UI tests:** none in the test project. Runtime UIA/synthetic-input smoke checks covered workspace controls, warning banners, autosave flush, failed close-time save cancellation and retry, valid/invalid import, export, corrupt-JSON recovery, graph drag pan and focus indicator, the create-state dialog, graph state drag persistence and keyboard state actions (Tab/Enter/Ctrl+arrow), auto-layout clearing, theme switching through the selector, the simulator jump selector, simulator action logs, auto-event checkbox lifecycle, slider keyboard adjustment, empty-workspace editor state, reset cleanup of `account.json.tmp` and `account.bak`, and title-bar drag/double-click/right-click.
 - **Graph state gestures:** synthetic mouse input verified dragging and per-machine position persistence, and UIA verified the **Auto layout** button clears those positions. Double-click edit and the right-click menu remain manual checks.
 - **Resizable panes:** the DSL/graph, graph/simulator, simulator/log, and editor/issues splitters are UI-only. They are verified by rebuild plus a manual drag pass in each theme; no automated layout test exists.
 - **Animation profiling:** no automated FPS capture is configured. The Canvas renderer redraws on definition, layout, theme, active-state, and issue-count changes; dragging a state updates the card directly and redraws only the connector layer until drop.

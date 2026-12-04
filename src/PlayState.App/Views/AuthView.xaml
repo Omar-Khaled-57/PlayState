@@ -1,0 +1,354 @@
+<UserControl x:Class="PlayState.App.Views.AuthView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="{DynamicResource AppBackgroundBrush}"
+             KeyDown="AuthView_OnKeyDown">
+    <UserControl.Resources>
+        <Style x:Key="AuthLabel" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
+            <Setter Property="Margin" Value="0,0,0,6" />
+        </Style>
+
+        <Style x:Key="AuthInput" TargetType="TextBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Height" Value="35" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border x:Name="Edge"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Edge" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AuthPassword" TargetType="PasswordBox">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="Height" Value="35" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="CaretBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="Edge"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Edge" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Edge" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AuthPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ButtonAccentBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource ButtonAccentTextBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="18,11" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ButtonAccentHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ButtonAccentPressedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource FocusBrush}" />
+                                <Setter TargetName="Surface" Property="BorderThickness" Value="2" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.5" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AuthSecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource SurfaceAltBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="14,8" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="9"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.8" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="AuthLinkButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="4,2" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+
+    <ScrollViewer x:Name="AuthViewport" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" Padding="16" Background="{DynamicResource AppBackgroundBrush}">
+        <Grid MinHeight="{Binding ViewportHeight, ElementName=AuthViewport}">
+            <Border Width="480"
+                    MaxWidth="560"
+                    Margin="0,8"
+                    Padding="32"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{DynamicResource SurfaceBrush}"
+                    BorderBrush="{DynamicResource BorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="18">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- brand -->
+                <StackPanel Grid.Row="0" HorizontalAlignment="Center" Margin="0,0,0,8">
+                    <Grid Width="56" Height="56" HorizontalAlignment="Center">
+                        <Border Background="#0B1220" CornerRadius="14" />
+                        <Path Width="22" Height="22" Stretch="Uniform"
+                              HorizontalAlignment="Center" VerticalAlignment="Center"
+                              Fill="{DynamicResource AccentBrush}"
+                              Data="M0,0 L18,9 L0,18 Z" />
+                    </Grid>
+                    <TextBlock Text="PlayState" FontSize="30" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0" />
+                    <Border Background="{DynamicResource AccentBrush}" Height="3" Width="44" CornerRadius="2" Margin="0,12,0,0" HorizontalAlignment="Center" />
+                </StackPanel>
+
+                <!-- headings -->
+                <StackPanel Grid.Row="1" Margin="0,12,0,20">
+                    <TextBlock Text="{Binding Heading}" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Text="{Binding Subtitle}"
+                               FontSize="13"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               TextWrapping="Wrap"
+                               TextAlignment="Center"
+                               Margin="0,6,0,0" />
+                </StackPanel>
+
+                <!-- forms -->
+                <Grid Grid.Row="2">
+                    <!-- ================= SIGN UP ================= -->
+                    <StackPanel Visibility="{Binding IsSignUp, Converter={StaticResource BoolToVisibility}}">
+                        <!-- profile picture -->
+                        <StackPanel HorizontalAlignment="Center" Margin="0,0,0,18">
+                            <Grid Width="84" Height="84">
+                                <Border CornerRadius="42" Background="{DynamicResource SurfaceAltBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" />
+                                <Border CornerRadius="42" ClipToBounds="True" Visibility="{Binding HasSignUpPfp, Converter={StaticResource BoolToVisibility}}">
+                                    <Image Source="{Binding SignUpPfpPreview}" Width="84" Height="84" Stretch="UniformToFill" />
+                                </Border>
+                                <TextBlock Text="{Binding SignUpPfpInitial}"
+                                           FontSize="32" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource MutedTextBrush}"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center"
+                                           Visibility="{Binding HasSignUpPfp, Converter={StaticResource InverseBoolToVisibility}}" />
+                                <Ellipse Width="84" Height="84" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1" />
+                                <Button Width="24" Height="24"
+                                        HorizontalAlignment="Right" VerticalAlignment="Top"
+                                        Margin="0,1,1,0"
+                                        Padding="0"
+                                        Background="#D92D20"
+                                        Foreground="White"
+                                        BorderBrush="#D92D20"
+                                        BorderThickness="1"
+                                        ToolTip="Remove profile picture"
+                                        AutomationProperties.Name="Remove profile picture"
+                                        Command="{Binding ClearSignUpPfpCommand}"
+                                        Visibility="{Binding HasSignUpPfp, Converter={StaticResource BoolToVisibility}}">
+                                    <Button.Template>
+                                        <ControlTemplate TargetType="Button">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    BorderBrush="{TemplateBinding BorderBrush}"
+                                                    BorderThickness="{TemplateBinding BorderThickness}"
+                                                    CornerRadius="12">
+                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Button.Template>
+                                    <TextBlock Text="×" FontSize="16" FontWeight="SemiBold"
+                                               Foreground="White" TextAlignment="Center"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               Margin="0,-1,0,0" />
+                                </Button>
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,0">
+                                <Button Style="{StaticResource AuthSecondaryButton}" Content="Choose picture..." Command="{Binding ChooseSignUpPfpCommand}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Style="{StaticResource AuthLabel}" Text="Username" />
+                        <TextBox Style="{StaticResource AuthInput}" Text="{Binding SignUpUsername, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Style="{StaticResource AuthLabel}" Text="Email" Margin="0,14,0,6" />
+                        <TextBox Style="{StaticResource AuthInput}" Text="{Binding SignUpEmail, UpdateSourceTrigger=PropertyChanged}" InputScope="EmailSmtpAddress" />
+
+                        <TextBlock Style="{StaticResource AuthLabel}" Text="Password (8+ characters)" Margin="0,14,0,6" />
+                        <PasswordBox x:Name="SignUpPasswordBox" Style="{StaticResource AuthPassword}" PasswordChanged="SignUpPasswordBox_OnPasswordChanged" />
+
+                        <TextBlock Style="{StaticResource AuthLabel}" Text="Confirm password" Margin="0,14,0,6" />
+                        <PasswordBox x:Name="SignUpConfirmPasswordBox" Style="{StaticResource AuthPassword}" PasswordChanged="SignUpConfirmPasswordBox_OnPasswordChanged" />
+
+                        <!-- team -->
+                        <CheckBox Content="I'm part of a team"
+                                  IsChecked="{Binding SignUpHasTeam, UpdateSourceTrigger=PropertyChanged}"
+                                  Foreground="{DynamicResource TextBrush}"
+                                  FontSize="13"
+                                  Margin="0,18,0,0" />
+                        <Grid Margin="0,10,0,0" Visibility="{Binding SignUpHasTeam, Converter={StaticResource BoolToVisibility}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Style="{StaticResource AuthLabel}" Text="Team name" />
+                                <TextBox Style="{StaticResource AuthInput}" Text="{Binding SignUpTeamName, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Style="{StaticResource AuthLabel}" Text="Your role" />
+                                <TextBox Style="{StaticResource AuthInput}" Text="{Binding SignUpTeamRole, UpdateSourceTrigger=PropertyChanged}" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+
+                    <!-- ================= SIGN IN ================= -->
+                    <StackPanel Visibility="{Binding IsSignIn, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Style="{StaticResource AuthLabel}" Text="Username or email" />
+                        <TextBox Style="{StaticResource AuthInput}" Text="{Binding SignInIdentifier, UpdateSourceTrigger=PropertyChanged}" />
+
+                        <TextBlock Style="{StaticResource AuthLabel}" Text="Password" Margin="0,14,0,6" />
+                        <PasswordBox x:Name="SignInPasswordBox" Style="{StaticResource AuthPassword}" PasswordChanged="SignInPasswordBox_OnPasswordChanged" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- error -->
+                <Border Grid.Row="3" Margin="0,14,0,0" Padding="10,8"
+                        Background="{DynamicResource SurfaceAltBrush}"
+                        BorderBrush="{DynamicResource ErrorBrush}" BorderThickness="1" CornerRadius="9"
+                        Visibility="{Binding ErrorMessage, Converter={StaticResource StringToVisibility}}">
+                    <TextBlock Text="{Binding ErrorMessage}"
+                               Foreground="{DynamicResource ErrorBrush}"
+                               FontSize="12.5" TextWrapping="Wrap" />
+                </Border>
+
+                <!-- submit -->
+                <StackPanel Grid.Row="4" Margin="0,18,0,0">
+                    <Button Style="{StaticResource AuthPrimaryButton}"
+                            Content="{Binding SubmitLabel}"
+                            Command="{Binding SubmitCommand}"
+                            IsEnabled="{Binding IsBusy, Converter={StaticResource InverseBool}}" />
+                    <TextBlock HorizontalAlignment="Center" Margin="0,8,0,0" FontSize="12"
+                               Foreground="{DynamicResource MutedTextBrush}"
+                               Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibility}}"
+                               Text="Working locally..." />
+                </StackPanel>
+
+                <!-- mode toggle -->
+                <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,16,0,0">
+                    <TextBlock Text="{Binding TogglePrompt}" Foreground="{DynamicResource MutedTextBrush}" FontSize="13" VerticalAlignment="Center" />
+                    <Button Style="{StaticResource AuthLinkButton}" Content="{Binding ToggleLinkLabel}" Command="{Binding ToggleModeCommand}" />
+                </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -59,6 +59,7 @@ public sealed class WorkspaceViewModel : ViewModelBase
     private bool _skipInitialSave;
     private bool _isSavedCycleMode;
     private FsmDocument? _selectedMachine;
+    private string _username = string.Empty;
     private string? _selectedSavedEventCycleName;
     private string _source = string.Empty;
     private FsmDefinition? _definition;
@@ -144,10 +145,21 @@ public sealed class WorkspaceViewModel : ViewModelBase
     public event EventHandler? RequestedLogout;
     public event EventHandler? LocalDataReset;
 
-    public string Username { get; }
+    public string Username
+    {
+        get => _username;
+        private set => SetProperty(ref _username, value);
+    }
 
     /// <summary>Combined title-bar badge text for accessibility tools.</summary>
     public string LocalBadgeText => $"LOCAL · {Username}";
+
+    /// <summary>Updates the display name (e.g. after a profile edit) and refreshes derived labels.</summary>
+    public void SetUsername(string username)
+    {
+        Username = string.IsNullOrWhiteSpace(username) ? "Player" : username;
+        OnPropertyChanged(nameof(LocalBadgeText));
+    }
 
     public string LoadWarning
     {
@@ -213,7 +225,7 @@ public sealed class WorkspaceViewModel : ViewModelBase
 
     public bool HasSelectedMachine => SelectedMachine is not null;
 
-    public ObservableCollection<string> SavedEventCycleNames { get; } = new();
+    public ObservableCollection<SavedEventCycleOption> SavedEventCycleNames { get; } = new();
 
     public bool IsSavedCycleMode
     {
@@ -850,9 +862,16 @@ public sealed class WorkspaceViewModel : ViewModelBase
         SavedEventCycleNames.Clear();
         if (SelectedMachine is not null)
         {
-            foreach (var name in SelectedMachine.SavedEventCycles.Keys.OrderBy(name => name, StringComparer.OrdinalIgnoreCase))
+            foreach (var savedCycle in SelectedMachine.SavedEventCycles.OrderBy(
+                         item => ExtractSavedCycleName(item.Key), StringComparer.OrdinalIgnoreCase))
             {
-                SavedEventCycleNames.Add(name);
+                var events = ParseEventCycle(savedCycle.Value);
+                var fullCycle = string.Join(" -> ", events);
+                SavedEventCycleNames.Add(new SavedEventCycleOption(
+                    savedCycle.Key,
+                    ExtractSavedCycleName(savedCycle.Key),
+                    BuildCyclePreview(events, fullCycle, 32),
+                    fullCycle));
             }
         }
 
@@ -904,6 +923,39 @@ public sealed class WorkspaceViewModel : ViewModelBase
     {
         var separatorIndex = label.IndexOf(": ", StringComparison.Ordinal);
         return separatorIndex > 0 ? label[..separatorIndex] : label;
+    }
+
+    private static string MiddleTruncate(string value, int maxLength)
+    {
+        if (value.Length <= maxLength)
+        {
+            return value;
+        }
+
+        const string ellipsis = " … ";
+        var remaining = maxLength - ellipsis.Length;
+        var prefixLength = (remaining + 1) / 2;
+        var suffixLength = remaining - prefixLength;
+        return value[..prefixLength] + ellipsis + value[^suffixLength..];
+    }
+
+    private static string BuildCyclePreview(string[] events, string fullCycle, int maxLength)
+    {
+        if (fullCycle.Length <= maxLength)
+        {
+            return fullCycle;
+        }
+
+        if (events.Length >= 3)
+        {
+            var endsOnly = $"{events[0]} → … → {events[^1]}";
+            if (endsOnly.Length <= maxLength)
+            {
+                return endsOnly;
+            }
+        }
+
+        return MiddleTruncate(fullCycle, maxLength);
     }
 
     private static bool EventCyclesEqual(string? left, string? right) =>
@@ -1096,6 +1148,7 @@ public sealed class WorkspaceViewModel : ViewModelBase
 
         Delete(StoragePaths.AccountFile);
         Delete(StoragePaths.AccountFile + ".tmp");
+        Delete(StoragePaths.AccountBackupFile);
         Delete(StoragePaths.WorkspaceFile);
         Delete(StoragePaths.WorkspaceBackupFile);
         Delete(StoragePaths.WorkspaceFile + ".tmp");
@@ -1118,6 +1171,7 @@ public sealed class WorkspaceViewModel : ViewModelBase
         // Only tear down the live simulator once the reset can actually
         // complete; a failed reset must leave playback untouched.
         Simulator.Shutdown();
+        PfpStorage.ClearDirectory(PfpStorage.PfpDirectory);
         LocalDataReset?.Invoke(this, EventArgs.Empty);
     }
 
@@ -1202,3 +1256,5 @@ public sealed class WorkspaceViewModel : ViewModelBase
         (AutoLayoutCommand as RelayCommand)?.RaiseCanExecuteChanged();
     }
 }
+
+public sealed record SavedEventCycleOption(string Label, string Name, string Preview, string FullCycle);

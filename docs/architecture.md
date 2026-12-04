@@ -24,19 +24,21 @@ PlayState.slnx
 ├── src/PlayState.App           # WPF shell
 │   ├── App.xaml                # merged theme dictionary + shared/title-bar styles
 │   ├── MainWindow.xaml         # custom title bar + view switching via DataTemplates
-│   ├── ViewModels/             # Main, Workspace, Simulator; Login/CreateAccount deferred
-│   ├── Views/                  # Workspace and Graph canvas; auth views retained
-│   ├── Infrastructure/         # MVVM base, commands, theme switching
+│   ├── ViewModels/             # Main (auth gate), Auth, Profile, Workspace, Simulator (+ legacy Login/CreateAccount view models)
+│   ├── Views/                  # Auth page, profile modal, PfpCropWindow, state editor, event-cycle name, Workspace and Graph canvas
+│   ├── Infrastructure/         # MVVM base, commands, theme switching, profile-picture picking/loading
 │   ├── Themes/                 # SaltPepper.xaml, Light.xaml, Dark.xaml
 │   └── Assets/playstate.ico    # generated multi-resolution app icon
 └── tests/PlayState.Core.Tests  # xUnit
 ```
 
+`MainWindow.xaml` registers `DataTemplate`s for `AuthViewModel`, `WorkspaceViewModel`, and the legacy `LoginViewModel` / `CreateAccountViewModel`. Only `AuthViewModel` (unified sign-in/sign-up `AuthView`) is constructed by `MainViewModel`; the legacy `LoginView` / `CreateAccountView` templates remain registered but are not shown.
+
 ## Entry point and flow
 
 1. `App.xaml` starts `MainWindow`.
 2. `MainWindow` creates `MainViewModel` and hosts a `WindowChrome`-backed custom title bar.
-3. `MainViewModel` opens `WorkspaceViewModel` immediately; `account.json` is read only when present to show a display name.
+3. `MainViewModel` gates the shell on `account.json`: no account -> sign-up; account + `isSignedIn=false` -> sign-in; account + `isSignedIn=true` -> `WorkspaceViewModel`. Signed-in state persists until explicit sign-out or reset.
 4. `WorkspaceViewModel` loads `workspace.json` (or creates a sample machine), parses the active machine, and builds an `FsmSimulator`.
 5. Editing `Source` re-parses immediately and schedules an autosave after 400 ms.
 6. Simulator commands mutate the Core simulator; `SimulatorViewModel.Refresh()` republishes the log and current state to the UI.
@@ -49,9 +51,13 @@ All local files live under `%APPDATA%\PlayState\`:
 
 | File | Content |
 | --- | --- |
-| `account.json` | Optional username, scrypt hash string, creation time (not gating launch yet) |
-| `workspace.json` | Machines, active machine id, theme, layout direction, zoom, state colors and positions |
+| `account.json` | `LocalAccount` (`schemaVersion`, `username`, `email`, `passwordHash`, `pfp`, `teamName`, `teamRole`, `isSignedIn`, `createdAt`, `updatedAt`); required to enter the workspace |
+| `account.json.tmp` | Transient atomic-write staging file for `account.json`; removed after a failed write and read only as a crash-recovery candidate |
+| `account.bak` | One-generation backup of the previous `account.json`; never used to resurrect a signed-out or deleted account (account reads use the primary file only, unlike `TryRead` workspace recovery) |
+| `workspace.json` | Machines, active machine id, theme, layout direction, zoom, state colors and positions, `builtInExamplesAdded` |
+| `workspace.json.tmp` | Transient atomic-write staging file; removed after a failed write and read only as a crash-recovery candidate |
 | `workspace.bak` | One-generation backup of the previous workspace |
+| `avatars/` | App-owned copies of profile-picture images (`pfp.<ext>`); the account stores the absolute path |
 
 `JsonFileStore.WriteAtomic` writes `*.tmp`, copies the previous file to `*.bak`, then moves the temp file into place. A failed write removes its temporary file. If the process stops mid-write, `TryRead` tries the primary file, a complete leftover temporary file, and then `*.bak`. A corrupt JSON file raises `InvalidDataException` instead of being silently replaced.
 
@@ -60,7 +66,7 @@ All local files live under `%APPDATA%\PlayState\`:
 - Password hash format: `scrypt$N$r$p$base64(salt)$base64(key)`
 - Verification uses the stored parameters and `CryptographicOperations.FixedTimeEquals`
 - No plaintext password is written to disk or logged
-- The sign-in gate is disabled in the shell; Core auth remains available for the final increment
+- The sign-in gate is enforced in `MainViewModel`; passwords are scrypt-hashed, never stored in plaintext; profile pictures are copied into `%APPDATA%\PlayState\avatars\`
 - Import validates DSL text before adding a machine
 - Reset data requires two confirmations before any file deletion
 

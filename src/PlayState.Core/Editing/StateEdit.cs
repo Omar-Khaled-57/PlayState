@@ -15,5 +15,15 @@ public sealed class StateEdit
 
     public IReadOnlyList<string> ExitActions { get; init; } = Array.Empty<string>();
 
+    /// <summary>
+    /// Transitions connected to this state. Added states use these as their
+    /// initial connections. Updates replace existing connections only when
+    /// <see cref="ReplaceTransitions"/> is true.
+    /// </summary>
+    public IReadOnlyList<StateTransitionEdit> Transitions { get; init; } = Array.Empty<StateTransitionEdit>();
+
+    /// <summary>Whether an update should replace the state's existing transitions.</summary>
+    public bool ReplaceTransitions { get; init; }
+
     public bool MakeInitial { get; init; }
 }

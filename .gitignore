@@ -2,8 +2,14 @@
 **/bin/
 **/obj/
 artifacts/
-dev/
 .vs/
+
+# WPF build temporaries generated during compilation
+*_wpftmp.csproj
+
+# Local design prototype; only the demo presentation is tracked
+dev/*
+!dev/demo/
 
 # User-specific IDE files
 *.user

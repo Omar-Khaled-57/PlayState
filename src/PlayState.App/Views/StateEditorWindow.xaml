@@ -23,7 +23,7 @@
             <Setter Property="FontSize" Value="10" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="Foreground" Value="{DynamicResource MutedTextBrush}" />
-            <Setter Property="Margin" Value="0,14,0,5" />
+            <Setter Property="Margin" Value="0,12,0,6" />
         </Style>
     </Window.Resources>
 
@@ -39,7 +39,7 @@
         <Grid>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
 
@@ -76,45 +76,88 @@
                 </Grid>
             </Border>
 
-            <StackPanel Grid.Row="1" Margin="22,4,22,18">
-                <TextBlock Text="NAME" Style="{StaticResource FieldLabel}" Margin="0,14,0,5" />
+            <ScrollViewer Grid.Row="1"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled"
+                          CanContentScroll="False"
+                          Padding="22,2,14,12">
+            <StackPanel Margin="0,0,0,8">
+                <TextBlock Text="NAME" Style="{StaticResource FieldLabel}" Margin="0,10,0,6" />
                 <TextBox x:Name="NameBox"
+                         Style="{StaticResource RoundedInputTextBoxStyle}"
+                         Height="35" Padding="4,2" VerticalContentAlignment="Center"
                          MaxLength="80"
                          AutomationProperties.Name="State name"
                          ToolTip="Letters, digits and underscores; no spaces" />
 
                 <TextBlock Text="DESCRIPTION · OPTIONAL" Style="{StaticResource FieldLabel}" />
                 <TextBox x:Name="DescriptionBox"
+                         Style="{StaticResource RoundedInputTextBoxStyle}"
+                         Height="35" Padding="4,2" VerticalContentAlignment="Center"
                          MaxLength="200"
                          AutomationProperties.Name="State description" />
 
                 <Grid Margin="0,2,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="14" />
+                        <ColumnDefinition Width="16" />
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="ENTRY ACTIONS · ONE PER LINE" Style="{StaticResource FieldLabel}" />
                         <TextBox x:Name="EntryActionsBox"
+                                 Style="{StaticResource RoundedInputTextBoxStyle}"
                                  Height="76"
+                                 Padding="4,2"
                                  AcceptsReturn="True"
                                  TextWrapping="Wrap"
+                                 VerticalContentAlignment="Top"
                                  VerticalScrollBarVisibility="Auto"
                                  AutomationProperties.Name="Entry actions" />
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="EXIT ACTIONS · ONE PER LINE" Style="{StaticResource FieldLabel}" />
                         <TextBox x:Name="ExitActionsBox"
+                                 Style="{StaticResource RoundedInputTextBoxStyle}"
                                  Height="76"
+                                 Padding="4,2"
                                  AcceptsReturn="True"
                                  TextWrapping="Wrap"
+                                 VerticalContentAlignment="Top"
                                  VerticalScrollBarVisibility="Auto"
                                  AutomationProperties.Name="Exit actions" />
                     </StackPanel>
                 </Grid>
 
-                <Grid Margin="0,4,0,0">
+                <!-- Connections: transitions to or from this state -->
+                <Border x:Name="ConnectionsSection"
+                        Margin="0,18,0,0"
+                        Padding="14"
+                        CornerRadius="11"
+                        Background="{DynamicResource SurfaceAltBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1"
+                        Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="CONNECTIONS · WHAT THIS STATE LINKS TO" Style="{StaticResource FieldLabel}" Margin="0,0,0,4" />
+                        <TextBlock Text="Add transitions to existing states. Event, guard and action are optional. With no connection the state is standalone."
+                                   Foreground="{DynamicResource MutedTextBrush}"
+                                   FontSize="11"
+                                   TextWrapping="Wrap"
+                                   Margin="0,0,0,8" />
+                        <StackPanel x:Name="ConnectionsPanel" />
+                        <Button x:Name="AddConnectionButton"
+                                Content="+ Add connection"
+                                HorizontalAlignment="Left"
+                                Style="{StaticResource QuietButton}"
+                                Padding="10,5"
+                                Margin="0,4,0,0"
+                                Click="AddConnection_Click"
+                                AutomationProperties.Name="Add connection" />
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="0,18,0,0">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto" />
                         <ColumnDefinition Width="*" />
@@ -161,6 +204,7 @@
                            Margin="0,14,0,0"
                            AutomationProperties.Name="State editor validation" />
             </StackPanel>
+            </ScrollViewer>
 
             <Border Grid.Row="2"
                     Background="{DynamicResource SurfaceBrush}"

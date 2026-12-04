@@ -14,7 +14,7 @@ The PlayState mark is a teal play triangle on a navy field: "press play" meeting
 
 ## Title bar
 
-The native caption is replaced with a 44px themed bar built on `WindowChrome`. It carries the app mark, product name, active machine name, and a quiet `LOCAL` badge. Minimize, maximize/restore, and close are compact glyph buttons; the rest of the bar remains draggable, double-click toggles maximize, and right-click opens the system menu. Hover states use `SurfaceAltBrush`, while close uses a red hover token so the destructive action reads clearly in every theme.
+The native caption is replaced with a 44px themed bar built on `WindowChrome`. It carries the app mark, product name, active machine name, and a quiet `LOCAL · <username>` badge. A profile-picture button sits just left of the window controls and opens the profile modal (top-corner pfp; generated initials when no picture). Minimize, maximize/restore, and close are compact glyph buttons; the rest of the bar remains draggable, double-click toggles maximize, and right-click opens the system menu. Hover states use `SurfaceAltBrush`, while close uses a red hover token so the destructive action reads clearly in every theme.
 
 ## Palette
 
@@ -43,4 +43,4 @@ Canonical values live in [`../src/PlayState.App/Themes/SaltPepper.xaml`](../src/
 
 ## Mascot direction — deferred
 
-**Staterina** is the planned PlayState mascot of the **Rina** type, following the hub convention seen in Catarina and Tamperina where `rina/` holds the sticker set. PlayState v1 deliberately ships **no stickers and no `rina/` folder**. A future TDAIM increment will add Staterina stickers for onboarding, empty states, and guidance while keeping OS icons on the separate PlayState mark.
+**Staterina** is the planned PlayState mascot of the **Rina** type, following the hub convention seen in Catarina and Tamperina where `rina/` holds the sticker set. PlayState deliberately ships **no stickers and no `rina/` folder**. A future TDAIM increment will add Staterina stickers for onboarding, empty states, and guidance while keeping OS icons on the separate PlayState mark.

@@ -32,7 +32,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-icon.ps1
 - `PlayState.Core` must not reference WPF. Parser, simulator, layout, storage, and crypto stay framework-neutral.
 - `PlayState.App` owns all UI concerns: XAML views, MVVM view models, Canvas rendering, dialogs, and theme switching.
 - View models derive from `ViewModelBase`; commands are `RelayCommand` / `AsyncRelayCommand` in `src/PlayState.App/Infrastructure/`.
-- The auth view models still use `Task.Run`, but they are not shown in the shell until the final increment.
+- The auth and profile view models run scrypt work on `Task.Run`; the shell shows the auth page until a local account is signed in.
 - Built-in workflow samples are kept in `PlayState.Core.Examples`; each sample is parser-tested before it is offered in the workspace.
 - Custom window chrome uses `shell:WindowChrome`; title-bar controls set `IsHitTestVisibleInChrome` so dragging still works elsewhere.
 - Persisted models are versioned (`SchemaVersion`) and written through `JsonFileStore.WriteAtomic`.
@@ -49,7 +49,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-icon.ps1
 
 | Symptom | Check |
 | --- | --- |
-| No sign-in screen appears | Expected: the gate is deferred to the final increment. The app opens straight into the workspace. |
+| No sign-in screen appears | Expected on a signed-in session: a persisted `isSignedIn=true` account opens straight to the workspace. Use **Sign out** in the profile modal or **Reset data** to return to sign-in/sign-up. |
 | Title-bar buttons do nothing | Check that the `Click` handlers are wired in `MainWindow.xaml.cs` and that the controls have `IsHitTestVisibleInChrome="True"`. |
 | Workspace looks empty | A sample `TrafficLight` machine is created when `workspace.json` has no machines. |
 | Need another sample flow | Select it in the **Workspace** machine selector. Built-in examples are added once to existing workspaces and are not recreated if deleted. |
