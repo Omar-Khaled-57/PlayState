@@ -5,6 +5,12 @@ using PlayState.App.ViewModels;
 
 namespace PlayState.App.Views;
 
+/// <summary>
+/// Legacy standalone account-creation view (registered `DataTemplate`, not
+/// shown by the shell which uses unified `AuthView`). Kept compiled for
+/// compatibility. Wires both `PasswordBox`es to the view model and clears
+/// them when it empties them.
+/// </summary>
 public partial class CreateAccountView : UserControl
 {
     private CreateAccountViewModel? _viewModel;

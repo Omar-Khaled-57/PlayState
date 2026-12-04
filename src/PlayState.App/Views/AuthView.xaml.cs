@@ -6,6 +6,9 @@ using PlayState.App.ViewModels;
 
 namespace PlayState.App.Views;
 
+// `AuthView` code-behind: wires the password `PasswordBox`es (not bindable)
+// to `AuthViewModel`, clears them on reset/authenticated, and submits on Enter.
+
 public partial class AuthView : UserControl
 {
     private AuthViewModel? _viewModel;

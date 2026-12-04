@@ -3,6 +3,11 @@ using System.Windows.Input;
 
 namespace PlayState.App.Views;
 
+/// <summary>
+/// Modal dialog to name a saved event cycle. Shows a preview of the event
+/// sequence; validates non-empty, no colon, and unique (case-insensitive,
+/// ignoring the `name: ` prefix). Returns the trimmed name via `Result`.
+/// </summary>
 public partial class EventCycleNameWindow : Window
 {
     private readonly HashSet<string> _existingNames;

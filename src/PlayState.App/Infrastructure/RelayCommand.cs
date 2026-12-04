@@ -2,6 +2,11 @@ using System.Windows.Input;
 
 namespace PlayState.App.Infrastructure;
 
+/// <summary>
+/// Synchronous <see cref="ICommand"/>: runs <c>execute</c> when invoked and
+/// reports <c>canExecute</c> (default: always allowed). Callers raise
+/// <see cref="RaiseCanExecuteChanged"/> to refresh bound buttons.
+/// </summary>
 public sealed class RelayCommand : ICommand
 {
     private readonly Action<object?> _execute;
@@ -22,6 +27,11 @@ public sealed class RelayCommand : ICommand
     public void RaiseCanExecuteChanged() => CanExecuteChanged?.Invoke(this, EventArgs.Empty);
 }
 
+/// <summary>
+/// Async <see cref="ICommand"/>: awaits <c>execute</c> and blocks re-entry
+/// (<c>_isRunning</c>) so the same command can't run concurrently; WPF needs
+/// <c>async void</c> here. <see cref="CanExecute"/> is false while running.
+/// </summary>
 public sealed class AsyncRelayCommand : ICommand
 {
     private readonly Func<object?, Task> _execute;

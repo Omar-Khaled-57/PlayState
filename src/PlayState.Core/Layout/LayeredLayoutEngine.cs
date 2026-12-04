@@ -2,10 +2,13 @@ using PlayState.Core.Models;
 
 namespace PlayState.Core.Layout;
 
+/// <summary>A 2D canvas coordinate (layout output; WPF-free).</summary>
 public readonly record struct LayoutPoint(double X, double Y);
 
+/// <summary>Computed layout: state name → `LayoutPoint` position (empty when no states).</summary>
 public sealed class LayoutResult
 {
+    /// <summary>Per-state canvas positions; case-sensitive keys.</summary>
     public IReadOnlyDictionary<string, LayoutPoint> Positions { get; init; } =
         new Dictionary<string, LayoutPoint>(StringComparer.Ordinal);
 }
@@ -17,9 +20,16 @@ public sealed class LayoutResult
 /// </summary>
 public sealed class LayeredLayoutEngine
 {
+    /// <summary>Spacing between layers (along the layout axis).</summary>
     public const double LayerGap = 270;
+
+    /// <summary>Spacing between sibling nodes within a layer.</summary>
     public const double NodeGap = 210;
 
+    /// <summary>
+    /// Computes positions: layer = BFS depth from initial (unreachable = 0);
+    /// order within layer = declaration order; `topToBottom` swaps axes (TB vs LR).
+    /// </summary>
     public LayoutResult Layout(FsmDefinition definition, bool topToBottom = true)
     {
         var depth = AssignDepths(definition);

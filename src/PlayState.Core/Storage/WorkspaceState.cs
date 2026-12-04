@@ -5,12 +5,27 @@ using PlayState.Core.Parsing;
 
 namespace PlayState.Core.Storage;
 
+/// <summary>
+/// Root persisted workspace (`workspace.json`). `schemaVersion` = 1.
+/// `machines` shares the UI collection; `activeMachineId` selects one;
+/// `settings` holds theme/layout/zoom; `builtInExamplesAdded` marks that
+/// built-in examples were seeded once. Written atomically by `JsonFileStore`.
+/// </summary>
 public sealed class WorkspaceState
 {
+    /// <summary>Schema version; only 1 is supported on read.</summary>
     public int SchemaVersion { get; set; } = 1;
+
+    /// <summary>Saved machines; same collection instance the UI mutates.</summary>
     public ObservableCollection<FsmDocument> Machines { get; set; } = new();
+
+    /// <summary>`FsmDocument.Id` of the selected machine, or null.</summary>
     public Guid? ActiveMachineId { get; set; }
+
+    /// <summary>Theme / layout / zoom.</summary>
     public AppSettings Settings { get; set; } = new();
+
+    /// <summary>True once `SeedBuiltInExamplesOnce` has run; prevents re-seeding deleted examples.</summary>
     public bool BuiltInExamplesAdded { get; set; }
 
     // JSON can deserialize [null] into the collection despite the non-nullable
@@ -21,6 +36,10 @@ public sealed class WorkspaceState
         Machines.All(machine => machine is not null && machine.Name is not null && machine.Source is not null) &&
         Settings is not null;
 
+    /// <summary>
+    /// Adds any missing built-in examples once (never re-creates deleted or
+    /// overwrites edited ones); tops up colors on unmodified examples; marks `BuiltInExamplesAdded`; `Normalize()`.
+    /// </summary>
     public void SeedBuiltInExamplesOnce()
     {
         var shouldSeedMissingExamples = !BuiltInExamplesAdded;
@@ -51,6 +70,7 @@ public sealed class WorkspaceState
         Normalize();
     }
 
+    /// <summary>Fills nulls and seeds default/example event cycles per machine. Safe to call repeatedly.</summary>
     public void Normalize()
     {
         Machines ??= new ObservableCollection<FsmDocument>();
@@ -187,9 +207,15 @@ public sealed class WorkspaceState
         string.Join(",", cycle.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries));
 }
 
+/// <summary>User settings persisted in `workspace.json.settings`.</summary>
 public sealed class AppSettings
 {
+    /// <summary>Theme id: `SaltPepper` (default), `Light`, `Dark`; applied by `ThemeManager`.</summary>
     public string Theme { get; set; } = "SaltPepper";
+
+    /// <summary>Graph layout direction: `TB` (default) or `LR`.</summary>
     public string LayoutDirection { get; set; } = "TB";
+
+    /// <summary>Graph zoom; clamped 0.5–2.5 by the view; restored on launch.</summary>
     public double Zoom { get; set; } = 1.0;
 }

@@ -3,10 +3,17 @@ using PlayState.Core.Parsing;
 
 namespace PlayState.Core.Examples;
 
+/// <summary>A built-in example machine: display name + DSL source.</summary>
 public sealed record FsmExample(string Name, string Source);
 
+/// <summary>
+/// Built-in, parser-tested FSM examples (Login, SignUp, AdminSignIn,
+/// PasswordReset, TwoFactorSignIn). FSM demos only — not authentication.
+/// Seeded once into a workspace; see `WorkspaceState.SeedBuiltInExamplesOnce`.
+/// </summary>
 public static class FsmExampleLibrary
 {
+    /// <summary>All examples, in display order.</summary>
     public static IReadOnlyList<FsmExample> All { get; } =
     [
         new("Login", """
@@ -137,6 +144,10 @@ public static class FsmExampleLibrary
             """)
     ];
 
+    /// <summary>
+    /// Builds an `FsmDocument` from <paramref name="example"/>, verifying it
+    /// parses (throws if not) and assigning per-state colors from `StateColorPalette`.
+    /// </summary>
     public static FsmDocument CreateMachine(FsmExample example)
     {
         var result = new FsmParser().Parse(example.Source);

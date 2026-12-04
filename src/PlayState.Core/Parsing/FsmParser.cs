@@ -29,6 +29,13 @@ public sealed class FsmParser
 
     private static readonly Regex GuardRegex = new(@"\[([^\]]*)\]", RegexOptions.Compiled);
 
+    /// <summary>
+    /// Parses DSL `source` into an `FsmDefinition` plus ordered `ParseIssue`s.
+    /// Never throws; `Success` requires a machine and no error-severity issue.
+    /// Tolerates `//` comments, blank lines, CRLF/CR/LF, leading whitespace;
+    /// accepts straight + curly-quoted state descriptions; allows eventless
+    /// transitions and `/ action` after `[guard]`; rejects trailing content.
+    /// </summary>
     public ParseResult Parse(string? source)
     {
         var issues = new List<ParseIssue>();

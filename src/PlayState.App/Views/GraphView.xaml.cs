@@ -16,14 +16,26 @@ using PlayState.Core.Models;
 
 namespace PlayState.App.Views;
 
+/// <summary>
+/// WPF <c>Canvas</c> renderer for the FSM graph. Rebuilds state cards +
+/// transitions when the definition / layout direction / theme / colors /
+/// manual positions / issue count change; highlights the active state and
+/// glows the exact connector after a transition; supports pan, zoom
+/// (0.5–2.5), dragging states, hover, keyboard, a state context menu, and
+/// canvas add/auto-layout; reports single-click jump vs double-click edit
+/// with a system double-click timer. Layout comes from `LayeredLayoutEngine`
+/// plus persisted `statePositions`. Binds to `WorkspaceViewModel`.
+/// </summary>
 public partial class GraphView : UserControl
 {
+    // Card size in canvas units; origin matches WorkspaceViewModel.GraphOriginX/Y.
     private const double NodeWidth = 180;
     private const double NodeHeight = 112;
     private const double OriginX = WorkspaceViewModel.GraphOriginX;
     private const double OriginY = WorkspaceViewModel.GraphOriginY;
     private const double EdgeStrokeThickness = 2;
 
+    /// <summary>Identity of a connector so the exact transition (not just from/to) can glow; matches `SimulationLogEntry`.</summary>
     private readonly record struct TransitionVisualKey(
         string From,
         string To,
@@ -31,9 +43,12 @@ public partial class GraphView : UserControl
         string? Guard,
         string? Action);
 
+    // Created state cards by name (for active-state updates + drag + focus).
     private readonly Dictionary<string, Border> _stateBorders = new();
+    // Connector visuals keyed by transition identity (for glow + hover).
     private readonly Dictionary<TransitionVisualKey, List<UIElement>> _transitionVisuals = new();
     private readonly HashSet<TransitionVisualKey> _hoveredTransitions = new();
+    // Bounds collected during a render pass to keep labels off cards + each other.
     private readonly List<Rect> _nodeBounds = new();
     private readonly List<Rect> _labelBounds = new();
     private WorkspaceViewModel? _viewModel;
@@ -132,6 +147,7 @@ public partial class GraphView : UserControl
         }
     }
 
+    /// <summary>Full redraw (no-op while already rendering / when signature unchanged unless forced).</summary>
     private void Render()
     {
         var definition = _viewModel?.Definition;
@@ -301,6 +317,7 @@ public partial class GraphView : UserControl
         GraphStatusBanner.Visibility = Visibility.Visible;
     }
 
+    /// <summary>Re-marks the active card + current-state styling without a full rebuild.</summary>
     private void UpdateActiveState(string? activeState)
     {
         if (string.Equals(_activeState, activeState, StringComparison.Ordinal) && _stateBorders.Count > 0)
@@ -839,6 +856,7 @@ public partial class GraphView : UserControl
         visual.MouseLeave += (_, _) => QueueTransitionHoverUpdate(key);
     }
 
+    /// <summary>Briefly glows the exact connector matching `transition` (then restores).</summary>
     private void AnimateTransition(SimulationLogEntry? transition)
     {
         if (transition?.FromState is null || transition.ToState is null)
@@ -1443,6 +1461,7 @@ public partial class GraphView : UserControl
         e.Handled = true;
     }
 
+    /// <summary>Ends a state drag; `commit` persists the new canvas position via `WorkspaceViewModel.MoveState`.</summary>
     private void FinishStateDrag(bool commit)
     {
         if (_draggingState is null)
@@ -1504,6 +1523,7 @@ public partial class GraphView : UserControl
         }
     }
 
+    /// <summary>Defers single-click jump until the double-click interval passes, so double-click-to-edit isn't hijacked.</summary>
     private void ScheduleStateClick(string stateName)
     {
         _pendingClickState = stateName;
@@ -1657,6 +1677,7 @@ public partial class GraphView : UserControl
         e.Handled = true;
     }
 
+    /// <summary>Zoom in/out by `delta`, anchored to the viewport centre, clamped 0.5–2.5, persisted.</summary>
     private void ChangeZoom(double delta)
     {
         var next = Math.Clamp(_zoom + delta, 0.5, 2.5);

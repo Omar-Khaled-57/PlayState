@@ -1,9 +1,12 @@
 namespace PlayState.Core.Models;
 
+/// <summary>A named color choice. `Hex` null = "Default" (use theme accent); accepts `#RRGGBB`.</summary>
 public sealed record StateColorOption(string Name, string? Hex);
 
+/// <summary>Built-in per-state color palette offered in the state editor; custom colors are also allowed.</summary>
 public static class StateColorPalette
 {
+    /// <summary>Ordered options; first is "Default" (no explicit color).</summary>
     public static IReadOnlyList<StateColorOption> Options { get; } =
     [
         new("Default", null),

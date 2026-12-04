@@ -4,6 +4,11 @@ using PlayState.Core.Security;
 
 namespace PlayState.App.ViewModels;
 
+/// <summary>
+/// Legacy standalone sign-in view model (not used by `MainViewModel`, which
+/// uses unified `AuthViewModel`). Kept compiled + `DataTemplate`-registered.
+/// Verifies username + password locally on `Task.Run`; raises `Authenticated`.
+/// </summary>
 public sealed class LoginViewModel : ViewModelBase
 {
     private readonly LocalAuthService _auth;
@@ -70,6 +75,11 @@ public sealed class LoginViewModel : ViewModelBase
     }
 }
 
+/// <summary>
+/// Legacy standalone account-creation view model (not used by `MainViewModel`,
+/// which uses unified `AuthViewModel`). Kept compiled + `DataTemplate`-registered.
+/// Creates a local account on `Task.Run`; password ≥ 8 + confirm; raises `AccountCreated`.
+/// </summary>
 public sealed class CreateAccountViewModel : ViewModelBase
 {
     private readonly LocalAuthService _auth;

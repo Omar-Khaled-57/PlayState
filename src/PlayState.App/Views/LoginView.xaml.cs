@@ -5,6 +5,12 @@ using PlayState.App.ViewModels;
 
 namespace PlayState.App.Views;
 
+/// <summary>
+/// Legacy standalone sign-in view (registered `DataTemplate`, not shown by the
+/// shell which uses unified `AuthView`). Kept compiled for compatibility.
+/// Wires the `PasswordBox` (not bindable) to `LoginViewModel.Password` and
+/// clears it when the view model empties it.
+/// </summary>
 public partial class LoginView : UserControl
 {
     private LoginViewModel? _viewModel;

@@ -8,6 +8,12 @@ using PlayState.App.ViewModels;
 
 namespace PlayState.App.Views;
 
+/// <summary>
+/// Main workspace view code-behind: keyboard/mouse handling for event +
+/// auto-cycle suggestion lists, saved-cycle save/delete, numeric timing
+/// fields (Run speed / Period), graph full-screen toggle, and keeping the
+/// simulator event log scrolled to the latest entry. Binds to `WorkspaceViewModel`.
+/// </summary>
 public partial class WorkspaceView : UserControl
 {
     private INotifyCollectionChanged? _log;
