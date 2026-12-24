@@ -7,9 +7,8 @@ artifacts/
 # WPF build temporaries generated during compilation
 *_wpftmp.csproj
 
-# Local design prototype; only the demo presentation is tracked
-dev/*
-!dev/demo/
+# Local development and prototypes
+dev/
 
 # User-specific IDE files
 *.user
