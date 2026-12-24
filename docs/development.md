@@ -40,10 +40,41 @@ powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-icon.ps1
 
 ## Adding a feature
 
-1. Add behaviour to `PlayState.Core` first, with xUnit coverage.
+1. Add behaviour to `PlayState.Core` first, with xUnit coverage. For state or persisted-field changes, follow [Planning a state change](#planning-a-state-change) below.
 2. Expose it through a view model in `PlayState.App`.
 3. Update the relevant view only after the Core tests pass.
 4. Re-run build + tests; re-audit every caller, state read, and UI binding affected by the change.
+
+## Planning a state change
+
+Start with the [State management](./state-management.md) ownership map and invariants. For any new state or persisted field, write down the contract before coding:
+
+1. **Which layer owns it?** Core persisted model (`FsmDocument` / `WorkspaceState`), Core runtime (`FsmSimulator`), or view-model UI state?
+2. **Authoritative or derived?** If derived, name the single path that refreshes it (`Parse()`, a `*Version` invalidation counter, or `SimulatorViewModel.Refresh()`).
+3. **Who mutates it, and atomically with what?** Related changes must stay coupled (e.g. `Source` → `Parse()` → debounced autosave); no second source of truth.
+4. **What invalidates the UI, and what happens on close / sign-out / recovery?** Check property notifications, `Issues`, `RaiseCanExecuteChanged`, `FlushPendingSave()`, and `Normalize()` backfill.
+
+### Change checklist
+
+1. Core model + `SchemaVersion` / `IsSupported` / `Normalize()` — idempotent defaults so older `workspace.json` files still load.
+2. Core logic + xUnit coverage for parse/sim/storage/crypto paths (see [Testing](./testing.md)).
+3. View-model exposure + `SaveWorkspace()` / debounce path — views never write files directly.
+4. XAML binding + command `RaiseCanExecuteChanged` / derived property notifications where needed.
+5. Docs: [State management](./state-management.md) ownership table, [Architecture](./architecture.md), and [Configuration](./configuration.md) if the on-disk shape changes.
+6. Audit cycle: `AUDIT → IDENTIFY → FIX → RE-AUDIT (blast radius) → VALIDATE`, one issue at a time.
+
+### Worked example — a persisted per-machine flag
+
+`FsmDocument` (property + default) → `WorkspaceState.Normalize()` (backfill for existing machines) → `WorkspaceViewModel` (property + `SaveWorkspace()` trigger + notification) → view binding → `JsonFileStoreTests` / new xUnit round-trip test → [Configuration](./configuration.md) + [State management](./state-management.md) → build + test + secret/vulnerability scan.
+
+Contrast with a **derived** value such as graph layout: no new JSON field is needed when it can be recomputed from `Source`, `StatePositions`, and `AppSettings.LayoutDirection`.
+
+### Common pitfalls
+
+- Two sources of truth: mutating a parsed `FsmDefinition` instead of editing `Source` and re-parsing.
+- Mutating the shared `Machines` collection without calling `SaveWorkspace()`.
+- Treating a transient parse error as a hard machine switch (it must keep the live simulator session).
+- Bypassing `FlushPendingSave()` on close or sign-out, losing debounced edits.
 
 ## Troubleshooting
 

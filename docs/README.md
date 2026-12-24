@@ -2,15 +2,16 @@
 
 PlayState is a native Windows FSM simulator: write a machine in a Mermaid-like DSL, see it as a graph, and drive it with events. Everything is stored locally as JSON. The scrypt auth core backs a local sign-in/sign-up gate; signed-in state persists until explicit sign-out or **Reset data**.
 
-Current version: **0.2.0**.
+Current version: **0.2.2**.
 
 ## Start here
 
 1. [Product](./product.md) — what the app does and what it deliberately does not do.
 2. [Architecture](./architecture.md) — project boundaries and data flow.
-3. [Development](./development.md) — verified commands and conventions.
-4. [Testing](./testing.md) — what is actually covered and the measured results.
-5. [Simulation guide](./simulation-guide.md) — how to step, run, and inspect a machine.
+3. [State management](./state-management.md) — state ownership, data flows, and invariants.
+4. [Development](./development.md) — verified commands and conventions.
+5. [Testing](./testing.md) — what is actually covered and the measured results.
+6. [Simulation guide](./simulation-guide.md) — how to step, run, and inspect a machine.
 
 ## Index
 
@@ -18,6 +19,7 @@ Current version: **0.2.0**.
 | --- | --- |
 | [Product](./product.md) | Product story, feature inventory, non-goals |
 | [Architecture](./architecture.md) | Stack, entry points, modules, storage boundaries |
+| [State management](./state-management.md) | Ownership map, state flows, persistence rules, invariants |
 | [Development](./development.md) | Prerequisites, commands, structure, conventions |
 | [Configuration](./configuration.md) | Local files, settings, security notes |
 | [Testing](./testing.md) | Test suites, commands, measured gates |

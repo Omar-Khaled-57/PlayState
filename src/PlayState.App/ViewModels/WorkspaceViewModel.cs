@@ -539,6 +539,10 @@ public sealed class WorkspaceViewModel : ViewModelBase
         SaveWorkspace();
     }
 
+    /// <summary>
+    /// Single entry path from DSL text to derived issues/definition and debounced
+    /// autosave; any new edit path must pass through here (or call Parse() explicitly).
+    /// </summary>
     public string Source
     {
         get => _source;
@@ -670,6 +674,11 @@ public sealed class WorkspaceViewModel : ViewModelBase
     public ICommand LogoutCommand { get; }
     public ICommand ResetLocalDataCommand { get; }
 
+    /// <summary>
+    /// Rebuilds Issues before Definition. With resetSimulator = true (machine
+    /// switch/delete) clears the runtime; otherwise keeps the last valid session
+    /// through a transient parse error.
+    /// </summary>
     private void Parse(bool resetSimulator = false)
     {
         var result = _parser.Parse(Source);
@@ -1225,6 +1234,11 @@ public sealed class WorkspaceViewModel : ViewModelBase
         return true;
     }
 
+    /// <summary>
+    /// Persists _state, whose Machines collection is shared with the UI so
+    /// in-place edits are captured; clears _preserveBackupOnSave only after a
+    /// successful write so a failed recovery save cannot lose the good backup.
+    /// </summary>
     private void SaveWorkspace()
     {
         if (_isLoading)

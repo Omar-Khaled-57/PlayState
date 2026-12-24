@@ -4,6 +4,17 @@
 
 _Nothing yet._
 
+## v0.2.2 - 2026-12-24
+
+- Add release notes before publishing this release.
+## v0.2.1 - 2026-12-24
+
+- Bumped app + Core version and the per-user x64 installer to 0.2.1 (`PlayState-Setup-0.2.1-win-x64.exe`); `AppPublisher` set to `OmarKhaled`.
+- Fixed maximized launch so the `WindowChrome` shell fills the full available work-area width without a 7px edge gap or covering the taskbar (`WM_GETMINMAXINFO` work-area fit in `MainWindow.xaml.cs`).
+- Added `docs/state-management.md` with the state ownership map, core data flows, persistence/recovery rules, invariants, and state-change recipe; linked from `docs/README.md` and `docs/architecture.md`.
+- Added `## Planning a state change` to `docs/development.md`, concise invariant comments at `WorkspaceViewModel` / `MainViewModel` state seams, and `tests/PlayState.Core.Tests/StateFlowWalkthroughTests.cs` (annotated Core lifecycle test; measured 106 passed / 0 failed / 0 skipped, 0 build warnings, no vulnerable packages).
+- Repaired the split `Core` row in the `README.md` built-with table and updated `docs/testing.md` counts; ignored the `dev/` directory.
+
 ## v0.2.0 - 2026-12-04
 
 - Bumped app + Core version to 0.2.0; the self-contained Windows x64 installer ships as `PlayState-Setup-0.2.0-win-x64.exe`.

@@ -8,7 +8,7 @@ Command from the project root:
 dotnet test PlayState.slnx --no-build --no-restore
 ```
 
-Measured result on this machine: **105 passed, 0 failed, 0 skipped**.
+Measured result on this machine: **106 passed, 0 failed, 0 skipped**.
 
 | File | Covers |
 | --- | --- |
@@ -21,13 +21,14 @@ Measured result on this machine: **105 passed, 0 failed, 0 skipped**.
 | `tests/PlayState.Core.Tests/LocalAuthServiceTests.cs` | First-run account, login rejection, duplicate account refusal |
 | `tests/PlayState.Core.Tests/LocalAccountProfileTests.cs` | Email/pfp/team profile fields, schema v1->v2 load, persisted signed-in session + sign-out (no backup resurrection), username-or-email login, profile update, password change, profile-picture import/replace/clear + type rules, email validation |
 | `tests/PlayState.Core.Tests/FsmExampleLibraryTests.cs` | Built-in workflow examples parse, and workspace seeding is persisted once without replacing user machines |
+| `tests/PlayState.Core.Tests/StateFlowWalkthroughTests.cs` | Annotated Core lifecycle: DSL parse → editor `AddState` → re-parse → simulate → rebind without discarding session → atomic persist and reload |
 
 ## Measured quality gates
 
 | Gate | Result |
 | --- | --- |
 | Debug build | 0 warnings, 0 errors |
-| xUnit | 105 passed |
+| xUnit | 106 passed |
 | `dotnet list PlayState.slnx package --vulnerable --include-transitive` | No vulnerable packages in any project |
 | Source secret scan (case-insensitive grep for key/secret/token/password literals) | No credentials found |
 | Desktop runtime smoke | `PlayState.App.exe` launched and stayed running for 4 seconds, then was stopped cleanly |

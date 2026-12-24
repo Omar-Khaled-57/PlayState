@@ -97,6 +97,8 @@ public sealed class MainViewModel : ViewModelBase
     /// <summary>Shows the auth page (sign-up or sign-in) and drops any open workspace reference.</summary>
     public void ShowAuth(AuthMode mode)
     {
+        // Dropping the only workspace reference is what releases its autosave
+        // and simulator timers; there is no separate dispose path.
         Workspace = null;
         OnPropertyChanged(nameof(IsSignedIn));
 
@@ -115,6 +117,8 @@ public sealed class MainViewModel : ViewModelBase
     }
 
     /// <summary>Signs out: flush workspace, clear persisted session, return to sign-in.</summary>
+    /// <remarks>Flush edits and shut down the simulator before clearing the persisted
+    /// session so a failed flush cannot discard edits while appearing signed out.</remarks>
     public void SignOut()
     {
         var workspace = Workspace;

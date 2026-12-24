@@ -45,6 +45,8 @@ PlayState.slnx
 7. `GraphView` subscribes to definition, layout direction, theme, state colors, manual positions, and active-state changes and redraws the Canvas.
 8. `Reset data` confirms twice, stops the pending autosave and simulator timers, then deletes local files. It rebuilds the workspace only when every deletion succeeds. Partial failures are reported with exact paths and leave the remaining files untouched.
 
+For state ownership, derived vs persisted data, and the invariants behind these flows, see [State management](./state-management.md).
+
 ## Storage boundary
 
 All local files live under `%APPDATA%\PlayState\`:

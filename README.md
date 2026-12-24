@@ -50,7 +50,7 @@ PlayState turns FSM definitions into an interactive graph you can explore and si
 
 ## Quick start
 
-For a ready-to-install Windows x64 build, download [PlayState Setup v0.2.0](https://github.com/Omar-Khaled-57/PlayState/releases/tag/v0.2.0) (`PlayState-Setup-0.2.0-win-x64.exe`). The installer includes the .NET runtime and installs for the current user without requiring administrator access.
+For a ready-to-install Windows x64 build, download [PlayState Setup v0.2.2](https://github.com/Omar-Khaled-57/PlayState/releases/tag/v0.2.2) (`PlayState-Setup-0.2.2-win-x64.exe`). The installer includes the .NET runtime and installs for the current user without requiring administrator access.
 
 To build from source, install the .NET 10 SDK:
 

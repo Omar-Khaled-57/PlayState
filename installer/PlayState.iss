@@ -1,7 +1,7 @@
 #define AppName "PlayState"
 
 #ifndef AppVersion
-  #define AppVersion "0.2.0"
+  #define AppVersion "0.2.2"
 #endif
 
 #ifndef PublishDir
@@ -16,7 +16,7 @@
 AppId={{CCB6F827-06D0-4144-BC7A-8CA81F72F2D7}
 AppName={#AppName}
 AppVersion={#AppVersion}
-AppPublisher=PlayState
+AppPublisher=OmarKhaled
 DefaultDirName={localappdata}\Programs\{#AppName}
 DefaultGroupName={#AppName}
 PrivilegesRequired=lowest
